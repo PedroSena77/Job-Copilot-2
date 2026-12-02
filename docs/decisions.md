@@ -1,0 +1,43 @@
+# Decisões de arquitetura (ADR resumido)
+
+Status: aceitas em 2026-11-30. Revisar antes de mudar; registrar nova entrada ao alterar.
+
+| # | Decisão | Motivo |
+|---|---|---|
+| 1 | Descoberta em três camadas alimentadas por buscas salvas: agregadores (Jooble, Adzuna), catálogo global de ATS (Greenhouse, Lever) e alertas por e-mail encaminhados; candidatura sempre manual pelo link | Volume sem exigir que o usuário escolha empresas; zero uso da conta do usuário em terceiros → sem risco de bloqueio |
+| 2 | Importação por URL: um único GET, com SSRF guard, robots.txt e domínios bloqueados (LinkedIn etc.) | Permite colar link sem virar scraping |
+| 3 | Autenticação própria no FastAPI (argon2, JWT em cookie httpOnly, Authlib) com Google e GitHub; login com LinkedIn adiado | Uma fonte de verdade; evitar qualquer integração com LinkedIn no MVP |
+| 4 | Interface `LLMProvider` com adaptadores (inicial: Anthropic e um adaptador compatível com OpenAI); provedor/modelo por variável de ambiente | Stack pede provedor configurável |
+| 5 | Score calculado em código; LLM só classifica requisitos e justifica | Determinismo, testabilidade, auditoria |
+| 6 | Penalidade v1: −15 por obrigatório ausente (máx. −45); eliminatório ausente limita a 40 | Ponto de partida; calibrar com dados reais (nova scoring_version) |
+| 7 | Validador determinístico pós-LLM para CV e carta | A regra anti-invenção não pode depender só do prompt |
+| 8 | Fontes múltiplas por frase via tabelas de ligação (`tailored_change_sources`, `match_assessment_sources`) | FK garante integridade; arrays não têm FK |
+| 9 | Respostas a `needs_user_input` viram `resume_items` com `origin = user` | Mantém rastreabilidade para tudo que entra no CV |
+| 10 | pgvector usado no pré-filtro de descoberta (embeddings de perfil e vaga), sem LLM | Custo baixo por vaga descoberta; análise LLM só sob demanda |
+| 11 | Valores de enum em inglês no banco/API; rótulos em português na UI | Consistência entre camadas |
+| 12 | Exportação: WeasyPrint (PDF), python-docx (DOCX), texto simples | Imagem leve; suficiente para layout de CV |
+| 13 | Sem OCR no MVP | Escopo; orientar envio de DOCX ou texto |
+| 14 | Mascaramento de dados pessoais antes do LLM; contato reinserido só na exportação | LGPD e minimização |
+| 15 | Tipos do front gerados do OpenAPI (`openapi-typescript`) | Evita divergência entre API e web |
+| 16 | Monorepo com pnpm (web) e uv (api); Makefile como interface única | Comandos do CLAUDE.md |
+| 17 | Orçamento mensal de IA por usuário (padrão US$ 5), aviso a 80% e bloqueio a 100% | Controle de custo |
+| 18 | Entrega por fases, uma fase por tarefa, cada uma com testes passando | Incrementos verificáveis |
+| 19 | Catálogo de ATS global, alimentado automaticamente por links (agregadores, alertas, URLs manuais) e semente curada; "seguir empresa" é opcional | Cobertura cresce sozinha; uma coleta serve todos os usuários |
+| 20 | Alertas por encaminhamento para endereço exclusivo, não por OAuth/IMAP | Acesso mínimo (só o que o usuário encaminha); a permissão de leitura do Gmail é restrita e exige avaliação de segurança anual |
+| 21 | Aceitar só remetentes permitidos com DKIM/ARC válido; corpo do e-mail processado em memória e descartado | Proteção contra spoofing e minimização de dados |
+| 22 | O servidor nunca abre links dos alertas; só normaliza e exibe | Links podem carregar identificadores da conta do usuário; abrir seria atividade automatizada em nome dele |
+| 23 | Parsers determinísticos por template de remetente, sem LLM, com fallback de baixa confiança | Custo zero por e-mail e comportamento testável |
+| 24 | Relatório de ATS determinístico (`ats_check.py`): termos extraídos da vaga com grafia exata, classificados em presente / com evidência / sem evidência; só os com evidência entram no CV | Aumenta aderência a filtros de ATS sem inventar nada; testável |
+| 25 | Tema claro/escuro por tokens CSS + `next-themes` (padrão: sistema) | Preferência do usuário e acessibilidade |
+
+## Itens em aberto (não bloqueiam a fase 1)
+- Confirmar cobertura do Brasil e cota da chave gratuita do Adzuna e do Jooble.
+- Escolher provedor de e-mail transacional para resumos e follow-ups.
+- Avaliar ATS adicionais (ex.: Ashby) após checar documentação oficial.
+- Escolher provedor de e-mail de entrada (SES, Postmark ou Mailgun) e o domínio `INBOUND_DOMAIN`.
+- Coletar e-mails reais de alerta (LinkedIn, Gupy, Indeed, Catho, InfoJobs) para montar fixtures
+  e confirmar domínios de remetente.
+- Montar a lista semente do catálogo de ATS.
+- Avaliar extensão de navegador para o usuário enviar ao app a descrição da vaga que está vendo
+  (captura iniciada por ele), reduzindo o "colar texto" em vagas de alertas.
+- Licença comercial do Adzuna, caso o app deixe de ser de uso pessoal.
