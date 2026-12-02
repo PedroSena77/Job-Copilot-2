@@ -15,9 +15,9 @@ Atualizado em 2026-12-02. Leia junto com `CLAUDE.md` e `docs/decisions.md`.
 
 ## NÃO verificado ainda
 - `make dev` com Docker Compose completo (o ambiente onde foi construído não tinha Docker).
-  O job `compose` do CI sobe tudo e checa `/health` e o front: é a primeira coisa a confirmar
-  depois do push. Pontos a observar se falhar: healthcheck do MinIO (`mc ready local`),
-  `minio-setup`, volume de `src` no container `web`.
+  O job `compose` do CI sobe tudo e checa `/health` e o front.
+  Primeira execução falhou porque as imagens da MinIO saíram do Docker Hub; trocado por
+  VersityGW (decisão #26). Ponto a observar: volume de `src` no container `web`.
 
 ## Decisões técnicas tomadas na implementação (além de docs/decisions.md)
 - TypeScript fixado em `~6.0.3`: typescript-eslint e eslint-config-next exigem `<6.1`.

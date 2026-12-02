@@ -7,7 +7,7 @@ x-api-env: &api-env
   LOG_LEVEL: ${LOG_LEVEL:-INFO}
   DATABASE_URL: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
   REDIS_URL: redis://redis:6379/0
-  S3_ENDPOINT_URL: http://minio:9000
+  S3_ENDPOINT_URL: http://storage:7070
   S3_REGION: ${S3_REGION:-us-east-1}
   S3_BUCKET: ${S3_BUCKET}
   S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID}
@@ -55,37 +55,25 @@ services:
       timeout: 3s
       retries: 20
 
-  minio:
-    image: minio/minio:latest
-    command: server /data --console-address ":9001"
+  # Armazenamento S3-compatible local (VersityGW). As imagens gratuitas da MinIO
+  # foram retiradas do Docker Hub em 2025 (ver docs/decisions.md #26).
+  storage:
+    image: versity/versitygw:latest
+    command: ["--port", ":7070", "posix", "/data"]
     environment:
-      MINIO_ROOT_USER: ${S3_ACCESS_KEY_ID}
-      MINIO_ROOT_PASSWORD: ${S3_SECRET_ACCESS_KEY}
+      ROOT_ACCESS_KEY: ${S3_ACCESS_KEY_ID}
+      ROOT_SECRET_KEY: ${S3_SECRET_ACCESS_KEY}
     ports:
-      - "9000:9000"
-      - "9001:9001"
+      - "7070:7070"
     volumes:
-      - minio-data:/data
-    healthcheck:
-      test: ["CMD", "mc", "ready", "local"]
-      interval: 5s
-      timeout: 3s
-      retries: 20
+      - storage-data:/data
 
-  minio-setup:
-    image: minio/mc:latest
+  # Cria o bucket (reusa a imagem da API; tenta por ~60 s enquanto o storage sobe).
+  storage-setup:
+    <<: *api-base
+    command: python -m app.core.storage_setup
     depends_on:
-      minio:
-        condition: service_healthy
-    entrypoint: >
-      /bin/sh -c "
-      mc alias set local http://minio:9000 \"$${S3_ACCESS_KEY_ID}\" \"$${S3_SECRET_ACCESS_KEY}\" &&
-      mc mb --ignore-existing local/$${S3_BUCKET} &&
-      mc anonymous set none local/$${S3_BUCKET}"
-    environment:
-      S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID}
-      S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY}
-      S3_BUCKET: ${S3_BUCKET}
+      - storage
     restart: "no"
 
   api:
@@ -100,7 +88,7 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
-      minio-setup:
+      storage-setup:
         condition: service_completed_successfully
 
   worker:
@@ -127,4 +115,4 @@ services:
 
 volumes:
   db-data:
-  minio-data:
+  storage-data:

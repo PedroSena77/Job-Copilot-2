@@ -24,7 +24,7 @@ Especificação completa em [`docs/`](docs) e regras do projeto em [`CLAUDE.md`]
 
 ```bash
 make install   # cria o .env a partir do .env.example e instala dependências
-make dev       # sobe db, redis, minio, api, worker, beat e web
+make dev       # sobe db, redis, storage (S3 local), api, worker, beat e web
 ```
 
 | Serviço | Endereço |
@@ -32,7 +32,7 @@ make dev       # sobe db, redis, minio, api, worker, beat e web
 | Web | http://localhost:3000 |
 | API | http://localhost:8000 · documentação em http://localhost:8000/docs |
 | Saúde da API | http://localhost:8000/health |
-| Console do MinIO | http://localhost:9001 (usuário e senha do `.env`) |
+| Storage S3 local (VersityGW) | http://localhost:7070 (chaves do `.env`) |
 
 A página inicial mostra o "Status do ambiente": banco, fila e armazenamento devem aparecer como `ok`.
 

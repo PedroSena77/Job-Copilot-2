@@ -24,7 +24,7 @@ manualmente pelo usuário, no site da vaga, a partir do link que o app entrega.
 - Back-end: Python 3.12, FastAPI, Pydantic v2, SQLAlchemy 2.0, Alembic.
 - Banco: PostgreSQL 16 + pgvector (pré-filtro semântico de vagas descobertas).
 - Fila/agendamento: Celery + Celery Beat + Redis.
-- Armazenamento: S3-compatible (MinIO local). Banco guarda `file_key`, nunca URL pública.
+- Armazenamento: S3-compatible (VersityGW local; em produção, qualquer S3). Banco guarda `file_key`, nunca URL pública.
 - Autenticação: própria no FastAPI (argon2 + JWT em cookie httpOnly) + OAuth Google e GitHub (Authlib).
 - Testes: pytest (API), Vitest + Testing Library (web), Playwright (e2e).
 - LLM: interface `LLMProvider` com adaptadores; provedor e modelo via variáveis de ambiente.

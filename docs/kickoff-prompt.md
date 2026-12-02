@@ -21,7 +21,7 @@ Ao terminar, informe: o que foi feito, como verificar, o que ficou fora e riscos
 ## Fases
 | # | Fase | Docs principais | Verificação |
 |---|---|---|---|
-| 1 | Fundação: monorepo, Docker Compose (Postgres+pgvector, Redis, MinIO, api, worker, beat, web), Makefile, `.env.example`, CI, README | CLAUDE.md, decisions.md | `make dev`, `/health`, CI verde |
+| 1 | Fundação: monorepo, Docker Compose (Postgres+pgvector, Redis, storage S3, api, worker, beat, web), Makefile, `.env.example`, CI, README | CLAUDE.md, decisions.md | `make dev`, `/health`, CI verde |
 | 2 | Banco: modelos SQLAlchemy, migração inicial, schemas Pydantic, geração de tipos TS | data-model.md | `make migrate`, `make test-api`, `make types` |
 | 3 | Conta: autenticação, OAuth, consentimentos, perfil, exclusão/exportação de dados | acceptance-tests (Conta, Privacidade) | `make test-api`, `make test-web` |
 | 4 | CV: upload, parsing, camada LLM + `ai_runs` + redaction, extração e revisão | prompts/extract-resume.md, ai-rules.md | testes com LLM mockado |

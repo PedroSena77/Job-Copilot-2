@@ -22,7 +22,7 @@ install: env ## Instala dependências da API (uv) e do front (pnpm) e cria o .en
 env: ## Cria .env a partir de .env.example (se ainda não existir)
 	@test -f .env || (cp .env.example .env && echo "Criado .env a partir de .env.example — revise os valores.")
 
-dev: env ## Sobe tudo (db, redis, minio, api, worker, beat, web) com hot reload
+dev: env ## Sobe tudo (db, redis, storage S3, api, worker, beat, web) com hot reload
 	$(COMPOSE) up --build
 
 up: env ## Igual ao dev, em segundo plano

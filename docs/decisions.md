@@ -29,6 +29,7 @@ Status: aceitas em 2026-11-30. Revisar antes de mudar; registrar nova entrada ao
 | 23 | Parsers determinísticos por template de remetente, sem LLM, com fallback de baixa confiança | Custo zero por e-mail e comportamento testável |
 | 24 | Relatório de ATS determinístico (`ats_check.py`): termos extraídos da vaga com grafia exata, classificados em presente / com evidência / sem evidência; só os com evidência entram no CV | Aumenta aderência a filtros de ATS sem inventar nada; testável |
 | 25 | Tema claro/escuro por tokens CSS + `next-themes` (padrão: sistema) | Preferência do usuário e acessibilidade |
+| 26 | Storage local: VersityGW (`versity/versitygw`) no lugar do MinIO; bucket criado por `app.core.storage_setup` | A MinIO retirou as imagens gratuitas (`minio/minio`, `minio/mc`) do Docker Hub em 2025; a API só usa a interface S3, então a troca não afeta o código |
 
 ## Itens em aberto (não bloqueiam a fase 1)
 - Confirmar cobertura do Brasil e cota da chave gratuita do Adzuna e do Jooble.
