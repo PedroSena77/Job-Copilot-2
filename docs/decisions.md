@@ -30,6 +30,9 @@ Status: aceitas em 2026-11-30. Revisar antes de mudar; registrar nova entrada ao
 | 24 | Relatório de ATS determinístico (`ats_check.py`): termos extraídos da vaga com grafia exata, classificados em presente / com evidência / sem evidência; só os com evidência entram no CV | Aumenta aderência a filtros de ATS sem inventar nada; testável |
 | 25 | Tema claro/escuro por tokens CSS + `next-themes` (padrão: sistema) | Preferência do usuário e acessibilidade |
 | 26 | Storage local: VersityGW (`versity/versitygw`) no lugar do MinIO; bucket criado por `app.core.storage_setup` | A MinIO retirou as imagens gratuitas (`minio/minio`, `minio/mc`) do Docker Hub em 2025; a API só usa a interface S3, então a troca não afeta o código |
+| 27 | Colunas de embedding (`vector`) criadas sem dimensão fixa; dimensão e índice vetorial definidos na fase 8, junto com a escolha do modelo de embeddings | Evita migração destrutiva se o modelo mudar; nenhuma consulta vetorial antes da fase 8 |
+| 28 | Ligações de rastreabilidade (`tailored_change_sources`, `match_assessment_sources` → `resume_items`) com `NO ACTION DEFERRABLE INITIALLY DEFERRED` | Impede apagar um item do CV que sustenta uma frase gerada, mas permite a exclusão da conta inteira em cascata (checagem no fim da transação) |
+| 29 | Enums como `StrEnum` em `app/models/enums.py`, usados tanto nas CHECK constraints quanto nos schemas | Uma fonte de verdade para valores permitidos |
 
 ## Itens em aberto (não bloqueiam a fase 1)
 - Confirmar cobertura do Brasil e cota da chave gratuita do Adzuna e do Jooble.

@@ -12,8 +12,9 @@ Especificação completa em [`docs/`](docs) e regras do projeto em [`CLAUDE.md`]
 | Fase | Conteúdo | Status |
 |---|---|---|
 | 1 | Fundação: monorepo, Docker Compose, Makefile, CI | ✅ |
-| 2 | Banco: modelos, migração inicial, schemas | ⏳ |
-| 3–10 | Ver [`docs/kickoff-prompt.md`](docs/kickoff-prompt.md) | — |
+| 2 | Banco: modelos, migração inicial, schemas | ✅ |
+| 3 | Autenticação, consentimentos, perfil, privacidade | ⏳ |
+| 4–10 | Ver [`docs/kickoff-prompt.md`](docs/kickoff-prompt.md) | — |
 
 ## Pré-requisitos
 

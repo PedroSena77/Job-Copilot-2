@@ -262,6 +262,8 @@ Convenções:
 - PK (change_id, resume_item_id)
 - Toda mudança com `change_type` diferente de `needs_user_input` precisa de ao menos uma fonte
   (garantido pelo validador e por teste).
+- FK para `resume_items` é `NO ACTION DEFERRABLE INITIALLY DEFERRED` (decisão #28): um item que
+  sustenta uma frase gerada não pode ser apagado isoladamente; a exclusão da conta funciona.
 
 ### cover_letters
 - user_id UUID FK -> users.id
@@ -331,6 +333,10 @@ Convenções:
 - status TEXT -- ok, invalid_output, provider_error, budget_exceeded
 - error_code TEXT NULL
 - attempt INTEGER
+
+## account_deletions (GLOBAL)
+- user_hash TEXT -- hash irreversível, sem dados pessoais
+- deleted_at TIMESTAMPTZ
 
 ## Exclusão definitiva
 `DELETE /me` remove o usuário (cascade em todas as tabelas com `user_id`; as tabelas GLOBAIS

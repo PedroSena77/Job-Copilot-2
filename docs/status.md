@@ -4,8 +4,11 @@ Atualizado em 2026-12-02. Leia junto com `CLAUDE.md` e `docs/decisions.md`.
 
 ## Onde estamos
 - Fase 0 (documentação): concluída e aprovada.
-- Fase 1 (fundação): implementada na branch `fase-1-fundacao`, 4 commits sobre `main`.
-- Próxima: fase 2 (modelos SQLAlchemy, migração inicial, schemas Pydantic, `make types`).
+- Fase 1 (fundação): concluída e validada no CI (Docker Compose incluso).
+- Fase 2 (banco): 29 tabelas em `app/models/`, migração `0001_esquema_inicial`, schemas em
+  `app/schemas/`, sessão em `app/db/session.py`. 32 testes da API (inclui Postgres real).
+- Próxima: fase 3 (autenticação, consentimentos, perfil, exclusão/exportação de dados).
+- Repositório oficial: https://github.com/PedroSena77/Job-Copilot-2 (envio manual pelo navegador).
 
 ## Verificado na fase 1
 - `make lint`, `make typecheck`, `make test` (7 testes API, 8 web) sem erros.
