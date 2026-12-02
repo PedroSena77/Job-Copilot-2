@@ -1,0 +1,105 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+  Tokens de cor do Job Copilot (claro e escuro).
+  Regra do projeto: componentes usam SEMPRE tokens, nunca cor fixa.
+  Os nomes seguem o padrão do shadcn/ui, mais tokens de status próprios.
+*/
+:root {
+  --background: #f7f7f5;
+  --foreground: #16181d;
+  --card: #ffffff;
+  --card-foreground: #16181d;
+  --muted: #f0f0ec;
+  --muted-foreground: #565b66;
+  --border: #e4e4df;
+  --input: #d4d4ce;
+  --ring: #2f4fd8;
+  --primary: #2f4fd8;
+  --primary-foreground: #ffffff;
+  --accent: #e8ecfc;
+  --accent-foreground: #1e3ab0;
+  --secondary: #ecece8;
+  --secondary-foreground: #16181d;
+  --sidebar: #ffffff;
+  --success: #dcfce7;
+  --success-foreground: #14532d;
+  --warning: #fef3c7;
+  --warning-foreground: #78350f;
+  --destructive: #fee2e2;
+  --destructive-foreground: #7f1d1d;
+  --radius: 0.625rem;
+  color-scheme: light;
+}
+
+.dark {
+  --background: #0f1115;
+  --foreground: #ecedef;
+  --card: #171a21;
+  --card-foreground: #ecedef;
+  --muted: #232731;
+  --muted-foreground: #9aa0ab;
+  --border: #2a2f38;
+  --input: #3a404b;
+  --ring: #a3b4ff;
+  --primary: #3b5be0;
+  --primary-foreground: #ffffff;
+  --accent: #1e2a55;
+  --accent-foreground: #a3b4ff;
+  --secondary: #222631;
+  --secondary-foreground: #ecedef;
+  --sidebar: #171a21;
+  --success: #0f2e1c;
+  --success-foreground: #86efac;
+  --warning: #3a2c0b;
+  --warning-foreground: #fcd34d;
+  --destructive: #3a1414;
+  --destructive-foreground: #fca5a5;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Space Grotesk Variable", "Inter Variable", ui-sans-serif, sans-serif;
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+  body {
+    background: var(--background);
+    color: var(--foreground);
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
