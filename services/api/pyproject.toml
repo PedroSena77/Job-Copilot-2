@@ -52,11 +52,13 @@ ignore = ["S101"]
 "app/ai/fake.py" = ["RUF001"]
 "app/ai/fake_job.py" = ["RUF001"]
 "app/ai/fake_match.py" = ["RUF001", "E501"]
+"app/ai/fake_cover.py" = ["E501"]
 # O CV exportado usa travessão tipográfico (–) entre datas.
 "app/services/export/**" = ["RUF001"]
 # Reaproveita fixtures (client, ai) de outro arquivo de teste: o pytest exige o mesmo nome.
 "tests/test_integration_tailoring.py" = ["F811"]
 "tests/test_integration_exports.py" = ["F811"]
+"tests/test_integration_cover_letters.py" = ["F811"]
 
 [tool.mypy]
 python_version = "3.12"

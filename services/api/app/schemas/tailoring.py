@@ -142,3 +142,47 @@ class TailoredResumeOut(BaseModel):
     ai_simulated: bool
     prompt_version: str
     stale: bool
+
+
+class LetterIn(Schema):
+    resume_id: uuid.UUID | None = None
+
+
+class LetterTextIn(Schema):
+    text: str | None = Field(default=None, max_length=6000)
+
+
+class LetterSentenceOut(BaseModel):
+    id: str
+    text: str
+    original_text: str | None  # texto da IA, quando você editou
+    kind: Literal["fact", "connective"]
+    flags: list[FlagOut]
+    review_status: str
+    sources: list[SourceRef]
+
+
+class LetterParagraphOut(BaseModel):
+    sentences: list[LetterSentenceOut]
+
+
+class CoverLetterOut(BaseModel):
+    id: uuid.UUID
+    created_at: datetime
+    job_id: uuid.UUID
+    resume_id: uuid.UUID
+    status: str
+    paragraphs: list[LetterParagraphOut]
+    rejected: list[RejectedOut]
+    questions: list[str]
+    text: str  # como a carta sai hoje (texto final editado ou frases aprovadas)
+    text_edited: bool
+    text_flags: list[FlagOut]
+    word_count: int
+    pending: int
+    flagged_pending: int
+    exports: list[ExportOut]
+    contact_ready: bool
+    ai_simulated: bool
+    prompt_version: str
+    stale: bool

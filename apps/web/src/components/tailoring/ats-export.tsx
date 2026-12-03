@@ -6,12 +6,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { FormAlert } from "@/components/ui/form";
 import { api, ApiError, downloadFile } from "@/lib/api";
-import type {
-  AtsReport,
-  ExportInfo,
-  FormatCheck,
-  TailoredResume,
-} from "@/lib/auth-types";
+import type { AtsReport, ExportInfo, FormatCheck } from "@/lib/auth-types";
 import { sourceHref } from "@/lib/matches";
 import { cn } from "@/lib/utils";
 
@@ -171,28 +166,36 @@ function Checks({ checks }: { checks: FormatCheck[] }) {
   );
 }
 
-export function ExportPanel({
-  tr,
-  onExported,
-}: {
-  tr: TailoredResume;
+type ExportPanelProps = {
+  /** Tudo revisado (frases sem pendência e perguntas fechadas). */
+  ready: boolean;
+  contactReady: boolean;
+  exports: ExportInfo[];
+  /** Rota POST que gera o arquivo, ex.: /api/v1/tailored-resumes/{id}/exports */
+  exportPath: string;
   onExported: () => void;
-}) {
+  description?: string;
+};
+
+export function ExportPanel({
+  ready,
+  contactReady,
+  exports,
+  exportPath,
+  onExported,
+  description = "Só entram as frases que você aprovou ou editou. Formato pensado para sistemas de triagem: uma coluna, sem tabelas nem imagens, títulos padrão e datas MM/AAAA. Depois de gerar, o app relê o arquivo para conferir.",
+}: ExportPanelProps) {
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const ready = tr.status === "approved" || tr.status === "exported";
 
   async function run(format: "docx" | "pdf") {
     setBusy(format);
     setError(null);
     try {
-      const info = await api<ExportInfo>(
-        `/api/v1/tailored-resumes/${tr.id}/exports`,
-        {
-          method: "POST",
-          body: { format },
-        },
-      );
+      const info = await api<ExportInfo>(exportPath, {
+        method: "POST",
+        body: { format },
+      });
       await downloadFile(`/api/v1/exports/${info.id}/download`, info.file_name);
       onExported();
     } catch (err) {
@@ -217,7 +220,7 @@ export function ExportPanel({
           Fica liberado quando não houver frases a revisar nem perguntas
           abertas.
         </p>
-      ) : !tr.contact_ready ? (
+      ) : !contactReady ? (
         <FormAlert kind="error">
           Falta o seu nome e contato no topo do CV. Preencha em{" "}
           <Link href="/configuracoes#contato">
@@ -227,12 +230,7 @@ export function ExportPanel({
         </FormAlert>
       ) : (
         <>
-          <p className="text-sm text-muted-foreground">
-            Só entram as frases que você aprovou ou editou. Formato pensado para
-            sistemas de triagem: uma coluna, sem tabelas nem imagens, títulos
-            padrão e datas MM/AAAA. Depois de gerar, o app relê o arquivo para
-            conferir.
-          </p>
+          <p className="text-sm text-muted-foreground">{description}</p>
           <div className="flex flex-wrap gap-2">
             <Button
               type="button"
@@ -253,11 +251,11 @@ export function ExportPanel({
         </>
       )}
       {error && <FormAlert kind="error">{error}</FormAlert>}
-      {tr.exports.length > 0 && (
+      {exports.length > 0 && (
         <div className="flex flex-col gap-3">
           <h3 className="text-sm font-medium">Arquivos gerados</h3>
           <ul className="flex flex-col gap-3">
-            {tr.exports.map((e) => (
+            {exports.map((e) => (
               <li
                 key={e.id}
                 className="flex flex-col gap-1.5 rounded-lg border p-3"

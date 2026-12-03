@@ -93,8 +93,9 @@ class CoverLetter(TimestampedPk, Base):
     match_id: Mapped[uuid.UUID | None] = fk("matches.id", ondelete="SET NULL")
     tailored_resume_id: Mapped[uuid.UUID | None] = fk("tailored_resumes.id", ondelete="SET NULL")
     ai_run_id: Mapped[uuid.UUID | None] = fk("ai_runs.id", ondelete="SET NULL")
-    # [{text, kind, source_resume_item_ids}]
-    generated_content: Mapped[list[Any]] = mapped_column(JSONB)
+    # {"sentences": [{id, paragraph, text, kind, source_resume_item_ids, flags,
+    #   review_status, final_text}], "rejected": [...], "questions": [...], "language": ...}
+    generated_content: Mapped[dict[str, Any]] = mapped_column(JSONB)
     final_text: Mapped[str | None] = mapped_column(Text)
     status: Mapped[str] = mapped_column(String(20), default=CoverLetterStatus.DRAFT.value)
     prompt_version: Mapped[str] = mapped_column(String(40))

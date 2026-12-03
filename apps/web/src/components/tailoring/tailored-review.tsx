@@ -462,7 +462,13 @@ export function TailoredReview({ jobId }: { jobId: string }) {
             </section>
           )}
 
-          <ExportPanel tr={tr} onExported={reload} />
+          <ExportPanel
+            ready={tr.status === "approved" || tr.status === "exported"}
+            contactReady={tr.contact_ready}
+            exports={tr.exports}
+            exportPath={`/api/v1/tailored-resumes/${tr.id}/exports`}
+            onExported={reload}
+          />
         </>
       )}
     </div>

@@ -64,6 +64,10 @@ Status: aceitas em 2026-11-30. Revisar antes de mudar; registrar nova entrada ao
 | 58 | Exportação DOCX (python-docx, estilos nativos, Calibri) e PDF (reportlab, Helvetica, texto selecionável); o app relê o arquivo pronto e registra as checagens de formato por formato; nome `Nome-Sobrenome-Cargo` (primeiro e último nome, cargo da vaga sem parênteses); títulos de seção no idioma da vaga (pt/en) | Conferir o arquivo como um ATS leria, sem confiar no gerador |
 | 59 | Formação, certificações e idiomas do CV exportado vêm direto dos itens verificados do currículo base (não passam pela IA); só frases aprovadas ou editadas entram | Fatos nunca são reescritos |
 | 60 | Download pela própria API do app (com renovação de sessão), arquivo guardado em `users/{id}/exports/` no armazenamento; apagado junto com a conta | Arquivos com dados pessoais ficam no espaço da pessoa |
+| 61 | Carta em `app/services/tailoring/cover_letter.py`, estado de revisão guardado em `cover_letters.generated_content` (frases com status, alertas e fontes). Frase "de ligação" é checada contra o CV inteiro + texto da vaga (pode citar a vaga, não pode trazer número, ano ou ferramenta que nenhum dos dois tem); frase com fato precisa de fonte. Salário é barrado; clichê e motivação inventada ("apaixonado", "sempre sonhei") recebem alerta | docs/prompts/cover-letter.md, regras 4 e 5 |
+| 62 | Depois de revisar as frases, a pessoa pode editar o texto inteiro; o verificador roda sobre ele (alertas, e recusa data/empresa que o CV não mostra) e dá para voltar às frases aprovadas | Liberdade de ajuste sem perder a checagem |
+| 63 | Exportação da carta: nome, contato, cidade e data por extenso, parágrafos e assinatura; nome do arquivo `Nome-Sobrenome-Carta-Cargo`; mesmas checagens de formato do CV, menos títulos de seção e datas MM/AAAA. Botão "Copiar texto" para formulários de candidatura | Formulários costumam pedir a carta colada |
+| 64 | Painel de exportação virou componente genérico (CV e carta) | Mesmo comportamento e checagens nos dois |
 
 ## Itens em aberto (não bloqueiam a fase 1)
 - Confirmar cobertura do Brasil e cota da chave gratuita do Adzuna e do Jooble.

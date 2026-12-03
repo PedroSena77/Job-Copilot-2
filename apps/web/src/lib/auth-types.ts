@@ -33,3 +33,5 @@ export type CVContact = components["schemas"]["ContactOut"];
 export type AtsReport = components["schemas"]["AtsReportOut"];
 export type ExportInfo = components["schemas"]["ExportOut"];
 export type FormatCheck = components["schemas"]["FormatCheckOut"];
+export type CoverLetter = components["schemas"]["CoverLetterOut"];
+export type LetterSentence = components["schemas"]["LetterSentenceOut"];

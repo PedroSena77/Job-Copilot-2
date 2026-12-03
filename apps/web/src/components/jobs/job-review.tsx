@@ -240,6 +240,14 @@ export function JobReview({ id }: { id: string }) {
               CV direcionado
             </Link>
           )}
+          {job.extraction_status === "ready" && (
+            <Link
+              href={`/oportunidades/${job.id}/carta`}
+              className="inline-flex min-h-10 items-center rounded-lg border px-4 text-sm font-medium no-underline"
+            >
+              Carta
+            </Link>
+          )}
           {job.source_url && (
             <a
               href={job.source_url}

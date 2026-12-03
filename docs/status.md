@@ -49,7 +49,13 @@ Atualizado em 2026-12-03. Leia junto com `CLAUDE.md` e `docs/decisions.md`.
   `/api/v1/profile/contact`, `/api/v1/tailored-resumes/{id}/exports`, `/api/v1/exports/{id}/download`.
   Front: seção de contato em Configurações; painéis de ATS e exportação no CV direcionado.
   204 testes da API, 54 do front, fluxo validado no navegador com download real (8 passos).
-- Próxima: fase 7c (carta de apresentação).
+- Fase 7c (carta): `app/services/tailoring/cover_letter.py` (geração verificada, revisão frase a
+  frase, texto final editável e verificado, exportação DOCX/PDF), IA simulada em
+  `app/ai/fake_cover.py`, rotas `/api/v1/jobs/{id}/cover-letter` e `/api/v1/cover-letters/*`.
+  Front: `/oportunidades/[id]/carta`. 207 testes da API, 57 do front, fluxo validado no navegador
+  com download e "copiar texto" (8 passos).
+- Próxima: fase 8 (busca automática de vagas: agregadores, catálogo Greenhouse/Lever, alertas por
+  e-mail encaminhados).
 - Repositório oficial: https://github.com/PedroSena77/Job-Copilot-2 (envio manual pelo navegador).
 
 ## Verificado na fase 1

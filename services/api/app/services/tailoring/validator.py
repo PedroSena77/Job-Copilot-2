@@ -110,14 +110,16 @@ class Context:
         self.all_skills = {s for i in self.items.values() for s in (i.skills or [])}
 
 
-def check(text: str, source_ids: Iterable[str], ctx: Context) -> Verdict:
+def check(text: str, source_ids: Iterable[str], ctx: Context, *, extra_text: str = "") -> Verdict:
+    """extra_text: texto que também pode ser citado sem ser fato do CV (ex.: a própria vaga,
+    numa frase de ligação da carta)."""
     text = (text or "").strip()
     if not text:
         return Verdict(False, reason="empty")
     sources = [ctx.items[s] for s in dict.fromkeys(source_ids) if s in ctx.items]
     if not sources:
         return Verdict(False, reason="invalid_source")
-    source_text = "\n".join(item_text(i) for i in sources)
+    source_text = "\n".join([*(item_text(i) for i in sources), extra_text])
     source_ids_set = {str(i.id) for i in sources}
 
     # Rejeições: datas e empresas precisam ser as da fonte.

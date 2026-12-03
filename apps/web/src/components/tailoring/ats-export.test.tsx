@@ -121,19 +121,12 @@ describe("AtsPanel", () => {
 
 describe("ExportPanel", () => {
   it("bloqueia antes da revisão e sem contato", () => {
+    const props = { exports: [], exportPath: "/x", onExported: () => {} };
     const { rerender } = render(
-      <ExportPanel
-        tr={{ ...TR, status: "in_review", exports: [] }}
-        onExported={() => {}}
-      />,
+      <ExportPanel ready={false} contactReady {...props} />,
     );
     expect(screen.getByText(/Fica liberado quando/)).toBeInTheDocument();
-    rerender(
-      <ExportPanel
-        tr={{ ...TR, contact_ready: false, exports: [] }}
-        onExported={() => {}}
-      />,
-    );
+    rerender(<ExportPanel ready contactReady={false} {...props} />);
     expect(
       screen.getByRole("link", { name: /Dados de contato para o CV/ }),
     ).toHaveAttribute("href", "/configuracoes#contato");
@@ -159,7 +152,15 @@ describe("ExportPanel", () => {
     );
     const onExported = vi.fn();
     const user = userEvent.setup();
-    render(<ExportPanel tr={TR} onExported={onExported} />);
+    render(
+      <ExportPanel
+        ready
+        contactReady
+        exports={TR.exports}
+        exportPath="/api/v1/tailored-resumes/t1/exports"
+        onExported={onExported}
+      />,
+    );
 
     const checks = screen.getByRole("list", { name: "Checagens de formato" });
     expect(

@@ -388,11 +388,20 @@ def export(
 @router.get("/exports/{export_id}/download")
 def download(export_id: uuid.UUID, user: CurrentUser, db: DbSession, store: Store) -> Response:
     export = db.scalar(select(Export).where(Export.id == export_id, Export.user_id == user.id))
-    if export is None or export.tailored_resume_id is None:
+    if export is None:
         raise NOT_FOUND
-    tr = db.get(TailoredResume, export.tailored_resume_id)
-    assert tr is not None
-    name = _export_out(export, tr).file_name
+    if export.tailored_resume_id is not None:
+        tr = db.get(TailoredResume, export.tailored_resume_id)
+        assert tr is not None
+        name = _export_out(export, tr).file_name
+    else:  # carta de apresentação
+        from app.api.v1.cover_letters import letter_export_out
+        from app.models import CoverLetter
+
+        letter = db.get(CoverLetter, export.cover_letter_id)
+        if letter is None:
+            raise NOT_FOUND
+        name = letter_export_out(export, letter).file_name
     return Response(
         content=store.get(export.file_key),
         media_type=export_svc.MIME[export.format],

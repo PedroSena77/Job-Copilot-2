@@ -140,7 +140,11 @@ class FakeProvider:
         start = time.perf_counter()
         vacancy = re.search(r"<vacancy>\s*(.*?)\s*</vacancy>", prompt, re.DOTALL)
         resume = re.search(r"<resume>\s*(.*?)\s*</resume>", prompt, re.DOTALL)
-        if "<match_analysis>" in prompt:
+        if "<preferences>" in prompt:
+            from app.ai.fake_cover import cover_letter
+
+            payload = cover_letter(prompt)
+        elif "<match_analysis>" in prompt:
             from app.ai.fake_tailor import tailor
 
             payload = tailor(prompt)
