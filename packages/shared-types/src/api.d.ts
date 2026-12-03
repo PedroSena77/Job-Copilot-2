@@ -219,6 +219,64 @@ export interface paths {
         get: operations["me_api_v1_me_get"];
         put?: never;
         post?: never;
+        /** Delete Me */
+        delete: operations["delete_me_api_v1_me_delete"];
+        options?: never;
+        head?: never;
+        /** Update Me */
+        patch: operations["update_me_api_v1_me_patch"];
+        trace?: never;
+    };
+    "/api/v1/me/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Export My Data
+         * @description Todos os dados pessoais da conta, para download (direito de acesso e portabilidade).
+         */
+        get: operations["export_my_data_api_v1_me_export_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/consents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Consents */
+        get: operations["get_consents_api_v1_consents_get"];
+        /** Put Consents */
+        put: operations["put_consents_api_v1_consents_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Profile */
+        get: operations["get_profile_api_v1_profile_get"];
+        /** Put Profile */
+        put: operations["put_profile_api_v1_profile_put"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -229,6 +287,58 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** ConsentChoice */
+        ConsentChoice: {
+            purpose: components["schemas"]["ConsentPurpose"];
+            /** Granted */
+            granted: boolean;
+        };
+        /** ConsentItemOut */
+        ConsentItemOut: {
+            purpose: components["schemas"]["ConsentPurpose"];
+            /** Granted */
+            granted: boolean;
+            /** Required */
+            required: boolean;
+            /** Policy Version */
+            policy_version: string | null;
+            /** Updated At */
+            updated_at: string | null;
+        };
+        /**
+         * ConsentPurpose
+         * @enum {string}
+         */
+        ConsentPurpose: "terms" | "ai_processing" | "job_discovery" | "email_alerts" | "email_notifications" | "model_training";
+        /** ConsentStateOut */
+        ConsentStateOut: {
+            /** Policy Version */
+            policy_version: string;
+            /** Onboarding Complete */
+            onboarding_complete: boolean;
+            /** Items */
+            items: components["schemas"]["ConsentItemOut"][];
+        };
+        /**
+         * ConsentUpdateIn
+         * @description A versão da política é definida pelo servidor (a vigente), nunca pelo cliente.
+         */
+        ConsentUpdateIn: {
+            /** Items */
+            items: components["schemas"]["ConsentChoice"][];
+        };
+        /** DeleteAccountIn */
+        DeleteAccountIn: {
+            /**
+             * Confirmation
+             * @constant
+             */
+            confirmation: "EXCLUIR";
+            /** Password */
+            password?: string | null;
+            /** Confirm Email */
+            confirm_email?: string | null;
+        };
         /** DependencyStatus */
         DependencyStatus: {
             /** Ok */
@@ -263,6 +373,13 @@ export interface components {
                 [key: string]: components["schemas"]["DependencyStatus"];
             };
         };
+        /** LanguageSkill */
+        LanguageSkill: {
+            /** Language */
+            language: string;
+            /** Level */
+            level?: string | null;
+        };
         /** LoginIn */
         LoginIn: {
             /**
@@ -288,6 +405,65 @@ export interface components {
             /** Providers */
             providers: components["schemas"]["OAuthProvider"][];
         };
+        /** ProfileOut */
+        ProfileOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Target Roles */
+            target_roles: string[];
+            seniority: components["schemas"]["Seniority"] | null;
+            /** Locations */
+            locations: string[];
+            /** Work Modes */
+            work_modes: components["schemas"]["WorkMode"][];
+            /** Salary Expectation */
+            salary_expectation: {
+                [key: string]: unknown;
+            } | null;
+            /** Languages */
+            languages: components["schemas"]["LanguageSkill"][];
+            /** Industries */
+            industries: string[];
+            /** Constraints */
+            constraints: {
+                [key: string]: unknown;
+            };
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /** ProfileUpdate */
+        ProfileUpdate: {
+            /** Target Roles */
+            target_roles?: string[];
+            seniority?: components["schemas"]["Seniority"] | null;
+            /** Locations */
+            locations?: string[];
+            /** Work Modes */
+            work_modes?: components["schemas"]["WorkMode"][];
+            /** Salary Expectation */
+            salary_expectation?: {
+                [key: string]: unknown;
+            } | null;
+            /** Languages */
+            languages?: components["schemas"]["LanguageSkill"][];
+            /** Industries */
+            industries?: string[];
+            /** Constraints */
+            constraints?: {
+                [key: string]: unknown;
+            };
+        };
         /** RegisterIn */
         RegisterIn: {
             /**
@@ -307,6 +483,11 @@ export interface components {
             /** Password */
             password: string;
         };
+        /**
+         * Seniority
+         * @enum {string}
+         */
+        Seniority: "internship" | "junior" | "mid" | "senior" | "specialist" | "leadership";
         /** SessionOut */
         SessionOut: {
             user: components["schemas"]["UserOut"];
@@ -339,6 +520,18 @@ export interface components {
             email_verified_at: string | null;
             /** Ai Monthly Budget Usd */
             ai_monthly_budget_usd: string;
+            /**
+             * Has Password
+             * @default false
+             */
+            has_password: boolean;
+            /** Linked Providers */
+            linked_providers?: string[];
+        };
+        /** UserUpdate */
+        UserUpdate: {
+            /** Full Name */
+            full_name?: string | null;
         };
         /** ValidationError */
         ValidationError: {
@@ -353,6 +546,11 @@ export interface components {
             /** Context */
             ctx?: Record<string, never>;
         };
+        /**
+         * WorkMode
+         * @enum {string}
+         */
+        WorkMode: "onsite" | "hybrid" | "remote";
     };
     responses: never;
     parameters: never;
@@ -745,6 +943,205 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    delete_me_api_v1_me_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeleteAccountIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageOut"];
+                };
+            };
+            /** @description Confirmação inválida */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_me_api_v1_me_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UserUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    export_my_data_api_v1_me_export_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Arquivo JSON */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
+    get_consents_api_v1_consents_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConsentStateOut"];
+                };
+            };
+        };
+    };
+    put_consents_api_v1_consents_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConsentUpdateIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConsentStateOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_profile_api_v1_profile_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfileOut"];
+                };
+            };
+        };
+    };
+    put_profile_api_v1_profile_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProfileUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfileOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
             };
         };
     };

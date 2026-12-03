@@ -13,7 +13,11 @@ Atualizado em 2026-12-02. Leia junto com `CLAUDE.md` e `docs/decisions.md`.
 - Fase 3b (login com Google/GitHub): `app/services/oauth.py`, rotas `/api/v1/auth/oauth/*`,
   botões em `components/auth/oauth-buttons.tsx`, guia em `docs/oauth-setup.md`. 55 testes da API,
   22 do front. Para usar de verdade, criar os apps nos provedores (guia).
-- Próxima: 3c (consentimentos, perfil, exportar/excluir dados).
+- Fase 3c (privacidade): `app/services/privacy.py`, rotas `/api/v1/consents`, `/api/v1/profile`,
+  `/api/v1/me` (PATCH, DELETE, /export); dependência `require_consent` pronta para a fase 4.
+  Front: `/boas-vindas`, `/configuracoes`, `/privacidade`. 67 testes da API, 27 do front.
+- Pendente antes de publicar: texto jurídico completo dos termos de uso e da política de privacidade.
+- Próxima: fase 4 (upload e extração do CV com IA) — precisa da chave do provedor de LLM.
 - Repositório oficial: https://github.com/PedroSena77/Job-Copilot-2 (envio manual pelo navegador).
 
 ## Verificado na fase 1

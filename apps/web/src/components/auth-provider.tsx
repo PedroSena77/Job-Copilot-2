@@ -8,12 +8,13 @@ import type { MessageOut, User } from "@/lib/auth-types";
 type AuthState =
   | { status: "loading"; user: null }
   | { status: "authenticated"; user: User }
-  | { status: "unauthenticated"; user: null };
+  | { status: "unauthenticated"; user: null; redirectTo?: string };
 
 type AuthContextValue = AuthState & {
   reload: () => Promise<void>;
   setUser: (user: User) => void;
-  logout: () => Promise<void>;
+  /** Encerra a sessão. `redirectTo` define para onde ir (padrão: login, lembrando a página). */
+  logout: (redirectTo?: string) => Promise<void>;
 };
 
 async function fetchSession(): Promise<AuthState> {
@@ -51,9 +52,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       ...state,
       reload,
       setUser: (user) => setState({ status: "authenticated", user }),
-      logout: async () => {
+      logout: async (redirectTo?: string) => {
         await api<MessageOut>("/api/v1/auth/logout", { method: "POST" }).catch(() => undefined);
-        setState({ status: "unauthenticated", user: null });
+        setState({ status: "unauthenticated", user: null, redirectTo });
       },
     }),
     [state, reload],

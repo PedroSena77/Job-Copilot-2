@@ -1,6 +1,7 @@
 """Dependências compartilhadas dos endpoints: usuário logado e proteção CSRF."""
 
 import secrets
+from collections.abc import Callable
 from typing import Annotated
 
 from fastapi import Depends, HTTPException, Request, Response, status
@@ -10,6 +11,7 @@ from app.core.config import Settings, get_settings
 from app.core.security import decode_access_token
 from app.db.session import get_db
 from app.models import User
+from app.models.enums import ConsentPurpose
 
 ACCESS_COOKIE = "jc_access"
 REFRESH_COOKIE = "jc_refresh"
@@ -85,3 +87,18 @@ def clear_session_cookies(response: Response, settings: Settings) -> None:
         (CSRF_COOKIE, "/"),
     ):
         response.delete_cookie(name, path=path, domain=settings.cookie_domain)
+
+
+def require_consent(purpose: ConsentPurpose) -> Callable[..., None]:
+    """Bloqueia o recurso até a pessoa autorizar a finalidade (ex.: processamento por IA)."""
+
+    def check(user: CurrentUser, db: DbSession) -> None:
+        from app.services.privacy import has_consent
+
+        if not has_consent(db, user.id, purpose):
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Autorize este uso dos seus dados em Configurações, seção Privacidade.",
+            )
+
+    return check

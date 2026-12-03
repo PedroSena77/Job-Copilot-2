@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 
 import { AppSidebar } from "@/components/app-sidebar";
 import { AuthGuard } from "@/components/auth-guard";
+import { OnboardingGate } from "@/components/onboarding-gate";
 import { VerifyEmailBanner } from "@/components/verify-email-banner";
 
 /** Telas públicas (login, cadastro etc.): têm layout próprio em app/(auth). */
@@ -14,6 +15,7 @@ export const PUBLIC_ROUTES = [
   "/esqueci-senha",
   "/redefinir-senha",
   "/verificar-email",
+  "/privacidade",
 ];
 
 export function isPublicRoute(pathname: string): boolean {
@@ -30,8 +32,10 @@ export function AppShell({ children }: { children: ReactNode }) {
       <div className="flex min-h-screen flex-col md:flex-row">
         <AppSidebar />
         <main className="min-w-0 flex-1 p-6 md:p-10">
-          <VerifyEmailBanner />
-          {children}
+          <OnboardingGate>
+            <VerifyEmailBanner />
+            {children}
+          </OnboardingGate>
         </main>
       </div>
     </AuthGuard>

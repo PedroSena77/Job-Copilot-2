@@ -26,9 +26,9 @@ from app.schemas.auth import (
     SessionOut,
     TokenIn,
 )
-from app.schemas.identity import RegisterIn, UserOut
+from app.schemas.identity import RegisterIn
 from app.services import auth as svc
-from app.services import oauth
+from app.services import oauth, privacy
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 log = get_logger(__name__)
@@ -92,7 +92,7 @@ def login(
     set_session_cookies(
         response, access=tokens.access, refresh=tokens.refresh, csrf=tokens.csrf, settings=settings
     )
-    return SessionOut(user=UserOut.model_validate(user))
+    return SessionOut(user=privacy.user_out(db, user))
 
 
 @router.post("/refresh", response_model=MessageOut, responses={401: {"description": "Expirada"}})

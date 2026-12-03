@@ -15,7 +15,8 @@ Especificação completa em [`docs/`](docs) e regras do projeto em [`CLAUDE.md`]
 | 2 | Banco: modelos, migração inicial, schemas | ✅ |
 | 3a | Cadastro, login, confirmação de e-mail, recuperação de senha | ✅ |
 | 3b | Login com Google e GitHub ([como ativar](docs/oauth-setup.md)) | ✅ |
-| 3c | Consentimentos, perfil, privacidade | ⏳ |
+| 3c | Boas-vindas com consentimentos, perfil, configurações, baixar e excluir dados | ✅ |
+| 4 | Upload e extração do currículo com IA | ⏳ |
 | 4–10 | Ver [`docs/kickoff-prompt.md`](docs/kickoff-prompt.md) | — |
 
 ## Pré-requisitos

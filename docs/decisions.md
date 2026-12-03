@@ -39,6 +39,9 @@ Status: aceitas em 2026-11-30. Revisar antes de mudar; registrar nova entrada ao
 | 33 | E-mail local via Mailpit (`axllent/mailpit`, caixa em http://localhost:8025); provedor de produção escolhido na publicação | Testar e-mails sem enviar nada de verdade |
 | 34 | OAuth próprio (httpx), sem biblioteca de sessão: `state` assinado em cookie httpOnly de 10 min, PKCE no Google, só identidade guardada; provedores aparecem apenas se configurados | Menos dependências, testável com provedores simulados |
 | 35 | Vínculo de conta por e-mail só quando o provedor confirma o e-mail; conta local não confirmada com o mesmo e-mail perde a senha e as sessões no vínculo | Protege contra pré-cadastro do e-mail de outra pessoa (tomada de conta) |
+| 36 | Consentimentos só por acréscimo (uma linha por mudança, com versão da política definida pelo servidor); termos obrigatórios e não revogáveis sem excluir a conta; nova versão da política leva de novo à tela de boas-vindas | Trilha de auditoria completa (LGPD) |
+| 37 | Exclusão de conta exige reautenticação (senha, ou e-mail digitado em contas só Google/GitHub) e a palavra EXCLUIR; apaga em cascata, limpa `users/{id}/` no storage em segundo plano e grava prova anônima (HMAC do id) | Evita exclusão acidental ou por sessão sequestrada |
+| 38 | Exportação de dados percorre as chaves estrangeiras até `users` (cobre tabelas futuras automaticamente) e omite segredos (hashes de senha e tokens, embeddings) | Direito de acesso e portabilidade sem vazar credenciais |
 
 ## Itens em aberto (não bloqueiam a fase 1)
 - Confirmar cobertura do Brasil e cota da chave gratuita do Adzuna e do Jooble.

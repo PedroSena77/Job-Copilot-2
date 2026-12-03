@@ -1,6 +1,6 @@
 from datetime import datetime
 from decimal import Decimal
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import EmailStr, Field
 
@@ -15,6 +15,8 @@ class UserOut(ORMOut):
     full_name: str | None
     email_verified_at: datetime | None
     ai_monthly_budget_usd: Decimal
+    has_password: bool = False
+    linked_providers: list[str] = Field(default_factory=list)
 
 
 class UserUpdate(Schema):
@@ -27,18 +29,36 @@ class RegisterIn(Schema):
     full_name: str | None = Field(default=None, max_length=200)
 
 
-class ConsentIn(Schema):
+class ConsentChoice(Schema):
     purpose: ConsentPurpose
     granted: bool
-    policy_version: str = Field(min_length=1, max_length=40)
 
 
-class ConsentOut(ORMOut):
+class ConsentUpdateIn(Schema):
+    """A versão da política é definida pelo servidor (a vigente), nunca pelo cliente."""
+
+    items: list[ConsentChoice] = Field(min_length=1, max_length=len(ConsentPurpose))
+
+
+class ConsentItemOut(Schema):
     purpose: ConsentPurpose
     granted: bool
+    required: bool
+    policy_version: str | None
+    updated_at: datetime | None
+
+
+class ConsentStateOut(Schema):
     policy_version: str
-    granted_at: datetime
-    revoked_at: datetime | None
+    onboarding_complete: bool
+    items: list[ConsentItemOut]
+
+
+class DeleteAccountIn(Schema):
+    confirmation: Literal["EXCLUIR"]
+    # Contas com senha confirmam com a senha; contas só Google/GitHub, digitando o e-mail.
+    password: str | None = Field(default=None, max_length=128)
+    confirm_email: str | None = Field(default=None, max_length=320)
 
 
 class LanguageSkill(Schema):

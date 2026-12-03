@@ -55,6 +55,9 @@ export function LoginForm() {
       {params.get("motivo") === "senha-redefinida" && (
         <FormAlert kind="success">Senha alterada. Entre com a nova senha.</FormAlert>
       )}
+      {params.get("motivo") === "conta-excluida" && (
+        <FormAlert kind="success">Sua conta e todos os seus dados foram excluídos.</FormAlert>
+      )}
       {oauthError && <FormAlert kind="error">{oauthError}</FormAlert>}
       {error && <FormAlert kind="error">{error}</FormAlert>}
       <OAuthButtons next={next} />

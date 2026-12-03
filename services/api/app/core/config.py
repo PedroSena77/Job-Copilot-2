@@ -30,6 +30,10 @@ class Settings(BaseSettings):
 
     health_check_timeout_s: float = 2.0
 
+    # Versão vigente dos termos e da política de privacidade. Ao mudar, quem aceitou uma
+    # versão anterior passa de novo pela tela de boas-vindas.
+    privacy_policy_version: str = "2026-12-v1"
+
     # --- Autenticação ---
     jwt_secret: SecretStr = SecretStr("")
     access_token_minutes: int = 15
