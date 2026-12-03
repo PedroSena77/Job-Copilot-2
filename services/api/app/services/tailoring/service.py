@@ -30,6 +30,7 @@ from app.models.enums import (
     ReviewStatus,
     TailoredResumeStatus,
 )
+from app.services.export.service import refresh_ats
 from app.services.jobs import requirements_of
 from app.services.matching.service import (
     _item_payload,
@@ -284,6 +285,7 @@ def generate(
         "source_map": {sid: str(it.id) for sid, it in short.items()},
     }
     db.flush()
+    refresh_ats(db, tr)
     log.info(
         "tailored_resume_generated",
         job_id=str(job.id),
@@ -328,6 +330,7 @@ def refresh_status(db: Session, tr: TailoredResume) -> None:
     else:
         tr.status = TailoredResumeStatus.DRAFT.value
     db.flush()
+    refresh_ats(db, tr)  # o relatório de ATS acompanha cada aprovação ou edição
 
 
 def review_change(

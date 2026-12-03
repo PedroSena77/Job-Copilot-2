@@ -22,6 +22,7 @@ dependencies = [
     "pypdf>=5.0",
     "python-docx>=1.1",
     "python-multipart>=0.0.9",
+    "reportlab>=4.2",
 ]
 
 [dependency-groups]
@@ -51,8 +52,11 @@ ignore = ["S101"]
 "app/ai/fake.py" = ["RUF001"]
 "app/ai/fake_job.py" = ["RUF001"]
 "app/ai/fake_match.py" = ["RUF001", "E501"]
+# O CV exportado usa travessão tipográfico (–) entre datas.
+"app/services/export/**" = ["RUF001"]
 # Reaproveita fixtures (client, ai) de outro arquivo de teste: o pytest exige o mesmo nome.
 "tests/test_integration_tailoring.py" = ["F811"]
+"tests/test_integration_exports.py" = ["F811"]
 
 [tool.mypy]
 python_version = "3.12"
@@ -61,7 +65,7 @@ plugins = ["pydantic.mypy"]
 exclude = ["alembic/"]
 
 [[tool.mypy.overrides]]
-module = ["boto3.*", "botocore.*", "celery.*", "pgvector.*"]
+module = ["boto3.*", "botocore.*", "celery.*", "pgvector.*", "reportlab.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]

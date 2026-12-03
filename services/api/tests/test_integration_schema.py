@@ -29,6 +29,7 @@ from app.models import (
     ConnectorRun,
     Consent,
     CoverLetter,
+    CVContact,
     DiscoveredJob,
     EmailToken,
     Export,
@@ -102,6 +103,7 @@ def _full_graph(db: Session) -> tuple[User, ResumeItem, CompanyBoard]:
             OAuthAccount(user_id=user.id, provider="google", provider_account_id="g-1"),
             Consent(user_id=user.id, purpose="ai_processing", policy_version="v1", granted=True),
             Profile(user_id=user.id, seniority="mid", work_modes=["remote"]),
+            CVContact(user_id=user.id, full_name="Pessoa Teste", email="pessoa@example.com"),
             Notification(user_id=user.id, type="follow_up_due", channel="in_app"),
             AuthSession(user_id=user.id, refresh_token_hash="r" * 64, expires_at=func.now()),
             EmailToken(

@@ -81,3 +81,25 @@ KNOWN_TERMS: dict[str, str] = {
     "Espanhol": "language",
     "English": "language",
 }
+
+
+# Sigla <-> nome por extenso e grafias equivalentes (lista curada; a IA nunca cria sinônimos).
+SYNONYMS: list[tuple[str, ...]] = [
+    ("AWS", "Amazon Web Services"),
+    ("GCP", "Google Cloud Platform", "Google Cloud"),
+    ("Azure", "Microsoft Azure"),
+    ("CI/CD", "Integração e entrega contínuas", "Continuous Integration"),
+    ("K8s", "Kubernetes"),
+    ("Postgres", "PostgreSQL"),
+    ("JS", "JavaScript"),
+    ("TS", "TypeScript"),
+    ("ML", "Machine Learning", "Aprendizado de máquina"),
+    ("IA", "Inteligência Artificial"),
+    ("AI", "Artificial Intelligence"),
+    ("BI", "Business Intelligence"),
+    ("UX", "User Experience", "Experiência do usuário"),
+    ("API REST", "REST", "RESTful"),
+    ("Golang", "Go"),
+    ("Inglês", "English"),
+    ("Espanhol", "Spanish"),
+]

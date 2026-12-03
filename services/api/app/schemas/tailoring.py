@@ -78,6 +78,46 @@ class ReviewCounts(BaseModel):
     open_questions: int
 
 
+class AtsTermOut(BaseModel):
+    term: str
+    importance: str
+    category: str | None
+    status: Literal["present", "evidenced", "not_evidenced"]
+    mentions: int
+    sources: list[SourceRef]
+
+
+class FormatCheckOut(BaseModel):
+    code: str
+    label: str
+    ok: bool
+    detail: str = ""
+
+
+class AtsReportOut(BaseModel):
+    available: bool
+    reason: str | None
+    coverage: int | None
+    present: int
+    total: int
+    terms: list[AtsTermOut]
+    overused: list[str]
+    format_checks: dict[str, list[FormatCheckOut]]
+    ats_check_version: str
+
+
+class ExportIn(Schema):
+    format: Literal["docx", "pdf"]
+
+
+class ExportOut(BaseModel):
+    id: uuid.UUID
+    created_at: datetime
+    format: str
+    file_name: str
+    format_checks: list[FormatCheckOut]
+
+
 class TailoredResumeOut(BaseModel):
     id: uuid.UUID
     created_at: datetime
@@ -96,6 +136,9 @@ class TailoredResumeOut(BaseModel):
     changes_summary: list[str]
     rejected: list[RejectedOut]
     counts: ReviewCounts
+    ats: AtsReportOut | None
+    exports: list[ExportOut]
+    contact_ready: bool  # dados de contato preenchidos em Configurações
     ai_simulated: bool
     prompt_version: str
     stale: bool

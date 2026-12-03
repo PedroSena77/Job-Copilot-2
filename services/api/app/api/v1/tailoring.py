@@ -2,9 +2,10 @@
 
 import uuid
 from datetime import date
-from typing import Annotated
+from typing import Annotated, Any
+from urllib.parse import quote
 
-from fastapi import APIRouter, Body, Depends, HTTPException, status
+from fastapi import APIRouter, Body, Depends, HTTPException, Response, status
 from sqlalchemy import select
 
 from app.ai.provider import LLMProvider, ProviderError
@@ -12,15 +13,30 @@ from app.ai.runner import AIOutputError, BudgetExceededError
 from app.api.deps import CurrentUser, DbSession, require_consent, require_csrf
 from app.api.v1.matches import _label
 from app.api.v1.resumes import _provider_or_none
-from app.models import AIRun, Job, Resume, ResumeItem, TailoredResume, TailoredResumeChange
+from app.core.storage import FileStore, get_file_store
+from app.models import (
+    AIRun,
+    CVContact,
+    Export,
+    Job,
+    Resume,
+    ResumeItem,
+    TailoredResume,
+    TailoredResumeChange,
+)
 from app.models.enums import ConsentPurpose, ReviewStatus
 from app.schemas.auth import MessageOut
 from app.schemas.matches import SourceRef
 from app.schemas.tailoring import (
     AnswerIn,
+    AtsReportOut,
+    AtsTermOut,
     BlockOut,
     ChangeOut,
+    ExportIn,
+    ExportOut,
     FlagOut,
+    FormatCheckOut,
     KeywordUsedOut,
     QuestionOut,
     RejectedOut,
@@ -30,6 +46,7 @@ from app.schemas.tailoring import (
     TailorIn,
 )
 from app.services import jobs as job_svc
+from app.services.export import service as export_svc
 from app.services.matching.service import default_resume
 from app.services.resumes import owned_resume
 from app.services.tailoring import service as svc
@@ -39,6 +56,7 @@ router = APIRouter(tags=["tailoring"])
 
 NEEDS_AI = [Depends(require_csrf), Depends(require_consent(ConsentPurpose.AI_PROCESSING))]
 Provider = Annotated[LLMProvider | None, Depends(_provider_or_none)]
+Store = Annotated[FileStore, Depends(get_file_store)]
 NOT_FOUND = HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Não encontrado.")
 
 
@@ -175,9 +193,62 @@ def tailored_out(db: DbSession, tr: TailoredResume) -> TailoredResumeOut:
             ),
             open_questions=sum(q["status"] == "open" for q in questions),
         ),
+        ats=_ats(tr.ats_report, refs),
+        exports=[
+            _export_out(e, tr)
+            for e in db.scalars(
+                select(Export)
+                .where(Export.tailored_resume_id == tr.id)
+                .order_by(Export.created_at.desc())
+            )
+        ],
+        contact_ready=db.scalar(select(CVContact.id).where(CVContact.user_id == tr.user_id))
+        is not None,
         ai_simulated=bool(run and run.provider == "fake"),
         prompt_version=tr.prompt_version,
         stale=stale,
+    )
+
+
+def _ats(report: dict[str, Any] | None, refs: Any) -> AtsReportOut | None:
+    if not report:
+        return None
+    return AtsReportOut(
+        available=report.get("available", False),
+        reason=report.get("reason"),
+        coverage=report.get("coverage"),
+        present=report.get("present", 0),
+        total=report.get("total", 0),
+        terms=[
+            AtsTermOut(
+                term=t["term"],
+                importance=t["importance"],
+                category=t.get("category"),
+                status=t["status"],
+                mentions=t.get("mentions", 0),
+                sources=refs(t.get("source_resume_item_ids", [])),
+            )
+            for t in report.get("terms", [])
+        ],
+        overused=list(report.get("overused", [])),
+        format_checks={
+            fmt: [FormatCheckOut.model_validate(c) for c in checks]
+            for fmt, checks in (report.get("format_checks") or {}).items()
+        },
+        ats_check_version=report.get("ats_check_version", "v1"),
+    )
+
+
+def _export_out(export: Export, tr: TailoredResume) -> ExportOut:
+    checks = ((tr.ats_report or {}).get("format_checks") or {}).get(export.format, [])
+    name = (tr.approved_content or {}).get("file_name", f"Curriculo.{export.format}")
+    stem = name.rsplit(".", 1)[0]
+    return ExportOut(
+        id=export.id,
+        created_at=export.created_at,
+        format=export.format,
+        file_name=f"{stem}.{export.format}",
+        format_checks=[FormatCheckOut.model_validate(c) for c in checks],
     )
 
 
@@ -295,3 +366,40 @@ def delete_tailored(tr_id: uuid.UUID, user: CurrentUser, db: DbSession) -> Messa
     db.delete(_tailored(db, user, tr_id))
     db.flush()
     return MessageOut(message="CV direcionado excluído.")
+
+
+@router.post(
+    "/tailored-resumes/{tr_id}/exports",
+    status_code=status.HTTP_201_CREATED,
+    response_model=ExportOut,
+    dependencies=[Depends(require_csrf)],
+)
+def export(
+    tr_id: uuid.UUID, data: ExportIn, user: CurrentUser, db: DbSession, store: Store
+) -> ExportOut:
+    tr = _tailored(db, user, tr_id)
+    try:
+        result = export_svc.export_tailored(db, user=user, tr=tr, fmt=data.format, store=store)
+    except export_svc.ExportError as exc:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from None
+    return _export_out(result.export, tr)
+
+
+@router.get("/exports/{export_id}/download")
+def download(export_id: uuid.UUID, user: CurrentUser, db: DbSession, store: Store) -> Response:
+    export = db.scalar(select(Export).where(Export.id == export_id, Export.user_id == user.id))
+    if export is None or export.tailored_resume_id is None:
+        raise NOT_FOUND
+    tr = db.get(TailoredResume, export.tailored_resume_id)
+    assert tr is not None
+    name = _export_out(export, tr).file_name
+    return Response(
+        content=store.get(export.file_key),
+        media_type=export_svc.MIME[export.format],
+        headers={
+            "Content-Disposition": (
+                f"attachment; filename=\"{name}\"; filename*=UTF-8''{quote(name)}"
+            ),
+            "Cache-Control": "no-store",
+        },
+    )

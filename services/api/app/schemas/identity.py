@@ -87,3 +87,26 @@ class ProfileOut(ORMOut):
     industries: list[str]
     constraints: dict[str, Any]
     updated_at: datetime
+
+
+_URL = r"^https?://[^\s]+$"
+
+
+class ContactIn(Schema):
+    """Dados de contato do CV exportado. Ficam só no app e no arquivo; nunca vão para a IA."""
+
+    full_name: str = Field(min_length=2, max_length=160)
+    email: EmailStr | None = None
+    phone: str | None = Field(default=None, max_length=40, pattern=r"^[\d\s()+.-]{8,40}$")
+    city: str | None = Field(default=None, max_length=120)
+    linkedin_url: str | None = Field(default=None, max_length=300, pattern=_URL)
+    website_url: str | None = Field(default=None, max_length=300, pattern=_URL)
+
+
+class ContactOut(ORMOut):
+    full_name: str
+    email: str | None
+    phone: str | None
+    city: str | None
+    linkedin_url: str | None
+    website_url: str | None

@@ -43,7 +43,13 @@ Atualizado em 2026-12-03. Leia junto com `CLAUDE.md` e `docs/decisions.md`.
   `/api/v1/tailored-resumes/*`. Front: `/oportunidades/[id]/cv` (frases com fonte, alertas,
   aprovar/editar/rejeitar, perguntas que viram itens do CV, frases barradas). 194 testes da API,
   49 do front, fluxo validado no navegador (9 passos).
-- Próxima: fase 7b (checagem de ATS e exportação em Word e PDF; dados de contato só no arquivo).
+- Fase 7b (ATS e exportação): `app/services/ats/ats_check.py` (cobertura, presente/comprovável/sem
+  evidência, excesso de repetição), `app/services/export/` (montagem do CV só com frases aprovadas,
+  DOCX e PDF, checagens de formato relendo o arquivo), tabela `cv_contacts` (migração 0003), rotas
+  `/api/v1/profile/contact`, `/api/v1/tailored-resumes/{id}/exports`, `/api/v1/exports/{id}/download`.
+  Front: seção de contato em Configurações; painéis de ATS e exportação no CV direcionado.
+  204 testes da API, 54 do front, fluxo validado no navegador com download real (8 passos).
+- Próxima: fase 7c (carta de apresentação).
 - Repositório oficial: https://github.com/PedroSena77/Job-Copilot-2 (envio manual pelo navegador).
 
 ## Verificado na fase 1

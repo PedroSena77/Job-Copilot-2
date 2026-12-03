@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
 
+import { AtsPanel, ExportPanel } from "@/components/tailoring/ats-export";
 import { ChangeCard } from "@/components/tailoring/change-card";
 import { Button } from "@/components/ui/button";
 import { FormAlert, SelectField } from "@/components/ui/form";
@@ -192,6 +193,10 @@ export function TailoredReview({ jobId }: { jobId: string }) {
   }
 
   const generate = () => act(`/api/v1/jobs/${jobId}/tailored-resume`);
+  const reload = () =>
+    api<TailoredResume>(`/api/v1/jobs/${jobId}/tailored-resume`)
+      .then(setTr)
+      .catch(() => undefined);
 
   if (!loaded) return <p role="status">Carregando…</p>;
   if (!job)
@@ -295,6 +300,8 @@ export function TailoredReview({ jobId }: { jobId: string }) {
             </FormAlert>
           )}
           {errorBox}
+
+          {tr.ats && <AtsPanel report={tr.ats} resumeId={tr.resume_id} />}
 
           {tr.questions.length > 0 && (
             <section
@@ -455,11 +462,7 @@ export function TailoredReview({ jobId }: { jobId: string }) {
             </section>
           )}
 
-          <footer className="rounded-xl border bg-card p-4 text-sm">
-            {tr.status === "approved"
-              ? "Tudo revisado. A exportação em Word e PDF, com a checagem de ATS, chega na próxima etapa."
-              : "A exportação fica liberada quando não houver frases a revisar nem perguntas abertas."}
-          </footer>
+          <ExportPanel tr={tr} onExported={reload} />
         </>
       )}
     </div>

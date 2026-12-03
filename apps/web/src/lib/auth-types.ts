@@ -29,3 +29,7 @@ export type TailoredResume = components["schemas"]["TailoredResumeOut"];
 export type TailoredChange = components["schemas"]["ChangeOut"];
 export type TailoredBlock = components["schemas"]["BlockOut"];
 export type TailoredQuestion = components["schemas"]["QuestionOut"];
+export type CVContact = components["schemas"]["ContactOut"];
+export type AtsReport = components["schemas"]["AtsReportOut"];
+export type ExportInfo = components["schemas"]["ExportOut"];
+export type FormatCheck = components["schemas"]["FormatCheckOut"];

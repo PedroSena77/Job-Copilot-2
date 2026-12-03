@@ -283,6 +283,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/profile/contact": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Contact */
+        get: operations["get_contact_api_v1_profile_contact_get"];
+        /** Put Contact */
+        put: operations["put_contact_api_v1_profile_contact_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/ai/status": {
         parameters: {
             query?: never;
@@ -649,6 +667,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/tailored-resumes/{tr_id}/exports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Export */
+        post: operations["export_api_v1_tailored_resumes__tr_id__exports_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/exports/{export_id}/download": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Download */
+        get: operations["download_api_v1_exports__export_id__download_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -697,6 +749,47 @@ export interface components {
              * @default false
              */
             dismiss: boolean;
+        };
+        /** AtsReportOut */
+        AtsReportOut: {
+            /** Available */
+            available: boolean;
+            /** Reason */
+            reason: string | null;
+            /** Coverage */
+            coverage: number | null;
+            /** Present */
+            present: number;
+            /** Total */
+            total: number;
+            /** Terms */
+            terms: components["schemas"]["AtsTermOut"][];
+            /** Overused */
+            overused: string[];
+            /** Format Checks */
+            format_checks: {
+                [key: string]: components["schemas"]["FormatCheckOut"][];
+            };
+            /** Ats Check Version */
+            ats_check_version: string;
+        };
+        /** AtsTermOut */
+        AtsTermOut: {
+            /** Term */
+            term: string;
+            /** Importance */
+            importance: string;
+            /** Category */
+            category: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "present" | "evidenced" | "not_evidenced";
+            /** Mentions */
+            mentions: number;
+            /** Sources */
+            sources: components["schemas"]["SourceRef"][];
         };
         /**
          * BlockOut
@@ -806,6 +899,49 @@ export interface components {
             /** Items */
             items: components["schemas"]["ConsentChoice"][];
         };
+        /**
+         * ContactIn
+         * @description Dados de contato do CV exportado. Ficam só no app e no arquivo; nunca vão para a IA.
+         */
+        ContactIn: {
+            /** Full Name */
+            full_name: string;
+            /** Email */
+            email?: string | null;
+            /** Phone */
+            phone?: string | null;
+            /** City */
+            city?: string | null;
+            /** Linkedin Url */
+            linkedin_url?: string | null;
+            /** Website Url */
+            website_url?: string | null;
+        };
+        /** ContactOut */
+        ContactOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Full Name */
+            full_name: string;
+            /** Email */
+            email: string | null;
+            /** Phone */
+            phone: string | null;
+            /** City */
+            city: string | null;
+            /** Linkedin Url */
+            linkedin_url: string | null;
+            /** Website Url */
+            website_url: string | null;
+        };
         /** CriticalGapOut */
         CriticalGapOut: {
             /**
@@ -876,6 +1012,33 @@ export interface components {
             /** Sources */
             sources: components["schemas"]["SourceRef"][];
         };
+        /** ExportIn */
+        ExportIn: {
+            /**
+             * Format
+             * @enum {string}
+             */
+            format: "docx" | "pdf";
+        };
+        /** ExportOut */
+        ExportOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Format */
+            format: string;
+            /** File Name */
+            file_name: string;
+            /** Format Checks */
+            format_checks: components["schemas"]["FormatCheckOut"][];
+        };
         /**
          * ExtractionStatus
          * @enum {string}
@@ -887,6 +1050,20 @@ export interface components {
             code: string;
             /** Label */
             label: string;
+        };
+        /** FormatCheckOut */
+        FormatCheckOut: {
+            /** Code */
+            code: string;
+            /** Label */
+            label: string;
+            /** Ok */
+            ok: boolean;
+            /**
+             * Detail
+             * @default
+             */
+            detail: string;
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -1673,6 +1850,11 @@ export interface components {
             /** Rejected */
             rejected: components["schemas"]["RejectedOut"][];
             counts: components["schemas"]["ReviewCounts"];
+            ats: components["schemas"]["AtsReportOut"] | null;
+            /** Exports */
+            exports: components["schemas"]["ExportOut"][];
+            /** Contact Ready */
+            contact_ready: boolean;
             /** Ai Simulated */
             ai_simulated: boolean;
             /** Prompt Version */
@@ -2320,6 +2502,59 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ProfileOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_contact_api_v1_profile_contact_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContactOut"] | null;
+                };
+            };
+        };
+    };
+    put_contact_api_v1_profile_contact_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ContactIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContactOut"];
                 };
             };
             /** @description Validation Error */
@@ -3266,6 +3501,72 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MessageOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    export_api_v1_tailored_resumes__tr_id__exports_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tr_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExportIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExportOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    download_api_v1_exports__export_id__download_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                export_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
                 };
             };
             /** @description Validation Error */

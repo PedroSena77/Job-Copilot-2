@@ -6,6 +6,7 @@ import {
   DataSection,
 } from "@/components/settings/account-sections";
 import { ConsentList } from "@/components/settings/consent-list";
+import { ContactForm } from "@/components/settings/contact-form";
 import { ProfileForm } from "@/components/settings/profile-form";
 
 export const metadata: Metadata = { title: "Configurações" };
@@ -54,6 +55,13 @@ export default function SettingsPage() {
         description="Usado para priorizar vagas e calcular a aderência. Você pode mudar quando quiser."
       >
         <ProfileForm />
+      </Section>
+      <Section
+        id="contato"
+        title="Dados de contato para o CV"
+        description="Vão no topo do CV que você exporta. Ficam só no app e no arquivo: nunca são enviados à IA."
+      >
+        <ContactForm />
       </Section>
       <Section
         id="privacidade"

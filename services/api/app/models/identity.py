@@ -78,6 +78,20 @@ class Profile(TimestampedPk, Base):
     embedding: Mapped[Any] = embedding_column()
 
 
+class CVContact(TimestampedPk, Base):
+    """Dados de contato que vão no topo do CV exportado. Nunca são enviados à IA."""
+
+    __tablename__ = "cv_contacts"
+
+    user_id: Mapped[uuid.UUID] = fk("users.id", unique=True)
+    full_name: Mapped[str] = mapped_column(String(160))
+    email: Mapped[str | None] = mapped_column(String(320))
+    phone: Mapped[str | None] = mapped_column(String(40))
+    city: Mapped[str | None] = mapped_column(String(120))
+    linkedin_url: Mapped[str | None] = mapped_column(String(300))
+    website_url: Mapped[str | None] = mapped_column(String(300))
+
+
 class AccountDeletion(Created, Base):
     """Prova anônima de exclusão de conta (LGPD): sem nenhum dado pessoal."""
 

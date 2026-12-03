@@ -20,7 +20,7 @@ Especificação completa em [`docs/`](docs) e regras do projeto em [`CLAUDE.md`]
 | 5 | Importar vagas (texto, arquivo, link), leitura com IA e edição | ✅ |
 | 6 | Análise de aderência vaga × currículo (nota explicada, fórmula em código) | ✅ |
 | 7a | CV direcionado: geração verificada e revisão frase a frase | ✅ |
-| 7b | Checagem de ATS e exportação (Word e PDF) | ⏳ |
+| 7b | Checagem de ATS e exportação (Word e PDF) | ✅ |
 | 7c | Carta de apresentação | ⏳ |
 | 8–10 | Ver [`docs/kickoff-prompt.md`](docs/kickoff-prompt.md) | — |
 

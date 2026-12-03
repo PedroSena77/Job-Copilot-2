@@ -114,3 +114,26 @@ export async function api<T>(
     );
   return data as T;
 }
+
+/** Baixa um arquivo da API (com a mesma renovação de sessão) e oferece para salvar. */
+export async function downloadFile(
+  path: string,
+  fileName: string,
+): Promise<void> {
+  let res = await send(path, "GET");
+  if (res.status === 401 && (await refreshSession()))
+    res = await send(path, "GET");
+  if (!res.ok)
+    throw new ApiError(
+      res.status,
+      errorMessage(res.status, await res.json().catch(() => null)),
+    );
+  const url = URL.createObjectURL(await res.blob());
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = fileName;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10_000);
+}

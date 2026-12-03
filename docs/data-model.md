@@ -45,6 +45,13 @@ Convenções:
 - embedding VECTOR(N) NULL -- perfil + CV base, usado no pré-filtro
 - updated_at
 
+### cv_contacts
+Dados que vão no topo do CV exportado. Ficam só no app e no arquivo; NUNCA vão para a IA.
+- user_id UUID FK -> users.id UNIQUE
+- full_name TEXT
+- email, phone, city, linkedin_url, website_url TEXT NULL
+- created_at, updated_at
+
 ## Currículo
 
 ### resumes

@@ -59,6 +59,11 @@ Status: aceitas em 2026-11-30. Revisar antes de mudar; registrar nova entrada ao
 | 53 | Uma versão de CV direcionado por vaga x currículo; gerar de novo substitui. Cargo, empresa e período das experiências vêm do item, nunca da IA. "Mantida" que muda o texto vira "Reescrita"; "Antes" só aparece se for cópia literal da fonte | Rastreabilidade e transparência na revisão |
 | 54 | Pergunta respondida vira item novo do currículo base (origem usuário, já confirmado) do tipo escolhido (competência, projeto, certificação, idioma); "Não tenho" fecha a pergunta. A versão fica "desatualizada" até gerar de novo | docs/ai-rules.md regra 4, sem a IA inventar onde encaixar a resposta |
 | 55 | Dicionário curado de termos técnicos movido para `app/services/tailoring/dictionary.py` (usado pela IA simulada e pelo verificador) | Uma lista só, sem sinônimos inventados pela IA |
+| 56 | Dados de contato do CV em tabela própria (`cv_contacts`, migração 0003), editados em Configurações; entram só no arquivo exportado e nunca no prompt | Separar o que é dado pessoal de identificação do que a IA pode ver |
+| 57 | Checagem de ATS em `app/services/ats/ats_check.py`: normaliza (sem acento, pontuação unificada, plural simples) e usa só sinônimos da lista curada em `dictionary.py`; recalculada a cada geração, aprovação ou edição; vaga com descrição parcial não tem relatório | docs/ai-rules.md, seção ATS |
+| 58 | Exportação DOCX (python-docx, estilos nativos, Calibri) e PDF (reportlab, Helvetica, texto selecionável); o app relê o arquivo pronto e registra as checagens de formato por formato; nome `Nome-Sobrenome-Cargo` (primeiro e último nome, cargo da vaga sem parênteses); títulos de seção no idioma da vaga (pt/en) | Conferir o arquivo como um ATS leria, sem confiar no gerador |
+| 59 | Formação, certificações e idiomas do CV exportado vêm direto dos itens verificados do currículo base (não passam pela IA); só frases aprovadas ou editadas entram | Fatos nunca são reescritos |
+| 60 | Download pela própria API do app (com renovação de sessão), arquivo guardado em `users/{id}/exports/` no armazenamento; apagado junto com a conta | Arquivos com dados pessoais ficam no espaço da pessoa |
 
 ## Itens em aberto (não bloqueiam a fase 1)
 - Confirmar cobertura do Brasil e cota da chave gratuita do Adzuna e do Jooble.

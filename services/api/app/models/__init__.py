@@ -12,7 +12,14 @@ from app.models.discovery import (
     InboundAlertMessage,
     SavedSearch,
 )
-from app.models.identity import AccountDeletion, Consent, OAuthAccount, Profile, User
+from app.models.identity import (
+    AccountDeletion,
+    Consent,
+    CVContact,
+    OAuthAccount,
+    Profile,
+    User,
+)
 from app.models.jobs import Job, JobRequirement
 from app.models.materials import (
     CoverLetter,
@@ -37,6 +44,7 @@ __all__ = [
     "ApplicationEvent",
     "AuthSession",
     "BoardJob",
+    "CVContact",
     "CompanyBoard",
     "CompanyFollow",
     "ConnectorRun",
