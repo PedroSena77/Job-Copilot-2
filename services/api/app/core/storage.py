@@ -3,6 +3,7 @@
 import uuid
 from collections.abc import Callable
 from functools import lru_cache
+from typing import Protocol
 
 from app.core.config import Settings, get_settings
 from app.core.logging import get_logger
@@ -42,3 +43,50 @@ def get_storage_cleaner() -> StorageCleaner:
             return 0
 
     return clean
+
+
+class FileStore(Protocol):
+    def put(self, key: str, data: bytes, content_type: str) -> None: ...
+
+    def get(self, key: str) -> bytes: ...
+
+    def delete(self, key: str) -> None: ...
+
+
+class S3FileStore:
+    def __init__(self, settings: Settings) -> None:
+        self._s = settings
+        self._client = make_client(settings)
+
+    def put(self, key: str, data: bytes, content_type: str) -> None:
+        self._client.put_object(
+            Bucket=self._s.s3_bucket, Key=key, Body=data, ContentType=content_type
+        )
+
+    def get(self, key: str) -> bytes:
+        obj = self._client.get_object(Bucket=self._s.s3_bucket, Key=key)
+        return bytes(obj["Body"].read())
+
+    def delete(self, key: str) -> None:
+        self._client.delete_object(Bucket=self._s.s3_bucket, Key=key)
+
+
+class MemoryFileStore:
+    """Para testes."""
+
+    def __init__(self) -> None:
+        self.files: dict[str, bytes] = {}
+
+    def put(self, key: str, data: bytes, content_type: str) -> None:
+        self.files[key] = data
+
+    def get(self, key: str) -> bytes:
+        return self.files[key]
+
+    def delete(self, key: str) -> None:
+        self.files.pop(key, None)
+
+
+@lru_cache
+def get_file_store() -> FileStore:
+    return S3FileStore(get_settings())

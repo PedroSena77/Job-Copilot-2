@@ -16,8 +16,9 @@ Especificação completa em [`docs/`](docs) e regras do projeto em [`CLAUDE.md`]
 | 3a | Cadastro, login, confirmação de e-mail, recuperação de senha | ✅ |
 | 3b | Login com Google e GitHub ([como ativar](docs/oauth-setup.md)) | ✅ |
 | 3c | Boas-vindas com consentimentos, perfil, configurações, baixar e excluir dados | ✅ |
-| 4 | Upload e extração do currículo com IA | ⏳ |
-| 4–10 | Ver [`docs/kickoff-prompt.md`](docs/kickoff-prompt.md) | — |
+| 4 | Upload do currículo (PDF/DOCX), leitura com IA e revisão item por item | ✅ |
+| 5 | Importar vagas (texto, arquivo, link) | ⏳ |
+| 6–10 | Ver [`docs/kickoff-prompt.md`](docs/kickoff-prompt.md) | — |
 
 ## Pré-requisitos
 
@@ -40,6 +41,23 @@ make dev       # sobe db, redis, storage (S3 local), api, worker, beat e web
 | Storage S3 local (VersityGW) | http://localhost:7070 (chaves do `.env`) |
 
 Abra http://localhost:3000, crie uma conta e confirme o e-mail pelo link que aparece no Mailpit (http://localhost:8025). Depois de entrar, a página inicial mostra o "Status do ambiente": banco, fila e armazenamento devem aparecer como `ok`.
+
+## IA
+
+Por padrão o ambiente usa uma **IA simulada** (`LLM_PROVIDER=fake`): gratuita, lê currículos
+por regras simples e serve para conhecer o fluxo. O app avisa sempre que ela está em uso.
+
+Para usar uma IA de verdade, edite o `.env` (nunca envie esse arquivo ao GitHub):
+
+```bash
+LLM_PROVIDER=anthropic          # ou openai_compatible
+LLM_MODEL=claude-haiku-5-5      # o modelo mais barato já resolve a leitura do CV
+LLM_API_KEY=sua-chave-aqui
+# LLM_BASE_URL=...              # só para openai_compatible
+```
+
+Cada chamada fica registrada (`ai_runs`) com tokens e custo estimado, e há um teto mensal
+por usuário (padrão US$ 5). Telefone, e-mail, CPF e endereço são mascarados antes do envio.
 
 ## Comandos
 

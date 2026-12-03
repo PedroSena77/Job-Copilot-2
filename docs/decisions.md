@@ -42,6 +42,10 @@ Status: aceitas em 2026-11-30. Revisar antes de mudar; registrar nova entrada ao
 | 36 | Consentimentos só por acréscimo (uma linha por mudança, com versão da política definida pelo servidor); termos obrigatórios e não revogáveis sem excluir a conta; nova versão da política leva de novo à tela de boas-vindas | Trilha de auditoria completa (LGPD) |
 | 37 | Exclusão de conta exige reautenticação (senha, ou e-mail digitado em contas só Google/GitHub) e a palavra EXCLUIR; apaga em cascata, limpa `users/{id}/` no storage em segundo plano e grava prova anônima (HMAC do id) | Evita exclusão acidental ou por sessão sequestrada |
 | 38 | Exportação de dados percorre as chaves estrangeiras até `users` (cobre tabelas futuras automaticamente) e omite segredos (hashes de senha e tokens, embeddings) | Direito de acesso e portabilidade sem vazar credenciais |
+| 39 | Prompts versionados ficam em `docs/prompts/` e são copiados para `services/api/app/ai/prompts/`; um teste falha se as cópias divergirem | A imagem Docker da API não inclui `docs/`; a documentação continua sendo a fonte |
+| 40 | Provedor de IA `fake` (leitor de CV por regras, custo zero) é o padrão do Docker Compose; a interface mostra "IA simulada" sempre que ele é usado | Permite testar o fluxo inteiro sem chave nem custo, sem fingir que é a IA real |
+| 41 | Antes de qualquer envio à IA, o texto do CV passa por `app/ai/redaction.py` (e-mail, telefone, CPF, CNPJ, RG, data de nascimento, CEP e endereço viram marcadores) | Minimização de dados (LGPD): o provedor recebe só o necessário para entender a carreira |
+| 42 | Leitura do CV em segundo plano (Celery); a tela consulta o status a cada 1,5 s; itens extraídos nascem "a revisar" e só itens confirmados servem de fonte; reler o CV preserva os itens já confirmados | O usuário é o dono da verdade sobre a própria carreira |
 
 ## Itens em aberto (não bloqueiam a fase 1)
 - Confirmar cobertura do Brasil e cota da chave gratuita do Adzuna e do Jooble.

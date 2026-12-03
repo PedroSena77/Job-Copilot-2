@@ -1,6 +1,6 @@
 import uuid
 from datetime import date, datetime
-from typing import Self
+from typing import Literal, Self
 
 from pydantic import Field, model_validator
 
@@ -73,3 +73,24 @@ class ResumeItemOut(ORMOut):
     measurable_results: list[str]
     user_verified: bool
     updated_at: datetime
+
+
+class ResumeUpdate(Schema):
+    title: str | None = Field(default=None, min_length=1, max_length=200)
+    is_base: Literal[True] | None = None
+
+
+class ResumeDetailOut(ResumeOut):
+    """Detalhe para a tela de revisão. `error` explica falhas; `ai_simulated` avisa IA simulada."""
+
+    items: list[ResumeItemOut]
+    review_notes: list[str]
+    error: str | None
+    ai_simulated: bool
+    ai_model: str | None
+
+
+class AIStatusOut(Schema):
+    configured: bool
+    provider: str | None
+    simulated: bool

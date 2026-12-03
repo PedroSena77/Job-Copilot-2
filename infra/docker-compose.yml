@@ -18,6 +18,12 @@ x-api-env: &api-env
   JWT_SECRET: ${JWT_SECRET:-}
   COOKIE_SECURE: ${COOKIE_SECURE:-false}
   SMTP_HOST: mailpit
+  # IA: "fake" = IA simulada (sem custo). Para usar a real, defina no .env
+  # LLM_PROVIDER=anthropic e LLM_API_KEY (veja o README).
+  LLM_PROVIDER: ${LLM_PROVIDER:-fake}
+  LLM_MODEL: ${LLM_MODEL:-}
+  LLM_API_KEY: ${LLM_API_KEY:-}
+  LLM_BASE_URL: ${LLM_BASE_URL:-}
   # Login com Google e GitHub: preencha no .env (guia em docs/oauth-setup.md).
   API_PUBLIC_URL: ${API_PUBLIC_URL:-http://localhost:8000}
   GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}

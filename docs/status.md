@@ -1,6 +1,6 @@
 # Status do projeto (passagem de contexto)
 
-Atualizado em 2026-12-02. Leia junto com `CLAUDE.md` e `docs/decisions.md`.
+Atualizado em 2026-12-03. Leia junto com `CLAUDE.md` e `docs/decisions.md`.
 
 ## Onde estamos
 - Fase 0 (documentação): concluída e aprovada.
@@ -17,7 +17,14 @@ Atualizado em 2026-12-02. Leia junto com `CLAUDE.md` e `docs/decisions.md`.
   `/api/v1/me` (PATCH, DELETE, /export); dependência `require_consent` pronta para a fase 4.
   Front: `/boas-vindas`, `/configuracoes`, `/privacidade`. 67 testes da API, 27 do front.
 - Pendente antes de publicar: texto jurídico completo dos termos de uso e da política de privacidade.
-- Próxima: fase 4 (upload e extração do CV com IA) — precisa da chave do provedor de LLM.
+- Fase 4 (currículo): camada de IA em `app/ai/` (provedores anthropic, openai_compatible e fake;
+  `runner.run_structured` com registro em `ai_runs`, nova tentativa, teto mensal; mascaramento em
+  `redaction.py`), leitura de PDF/DOCX em `app/services/documents.py`, fluxo em
+  `app/services/resumes.py`, tarefa Celery `resumes.extract`, rotas `/api/v1/resumes`,
+  `/api/v1/resume-items`, `/api/v1/ai/status`. Front: `/curriculos` e `/curriculos/[id]`
+  (revisão item por item). 89 testes da API, 33 do front, fluxo validado no navegador com a IA
+  simulada. Para IA real: preencher `LLM_*` no `.env` (ver README).
+- Próxima: fase 5 (importar vagas por texto, arquivo e link).
 - Repositório oficial: https://github.com/PedroSena77/Job-Copilot-2 (envio manual pelo navegador).
 
 ## Verificado na fase 1

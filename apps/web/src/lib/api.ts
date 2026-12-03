@@ -36,9 +36,12 @@ function errorMessage(status: number, body: unknown): string {
   return "Não foi possível concluir. Tente novamente.";
 }
 
-async function send(path: string, method: string, body?: Json): Promise<Response> {
+type Body = Json | FormData;
+
+async function send(path: string, method: string, body?: Body): Promise<Response> {
   const headers: Record<string, string> = {};
-  if (body !== undefined) headers["Content-Type"] = "application/json";
+  const isForm = typeof FormData !== "undefined" && body instanceof FormData;
+  if (body !== undefined && !isForm) headers["Content-Type"] = "application/json";
   if (!SAFE_METHODS.has(method)) {
     const csrf = readCookie(CSRF_COOKIE);
     if (csrf) headers["X-CSRF-Token"] = csrf;
@@ -47,7 +50,7 @@ async function send(path: string, method: string, body?: Json): Promise<Response
     method,
     credentials: "include",
     headers,
-    body: body === undefined ? undefined : JSON.stringify(body),
+    body: body === undefined ? undefined : isForm ? body : JSON.stringify(body),
   });
 }
 
@@ -64,7 +67,7 @@ function refreshSession(): Promise<boolean> {
   return refreshing;
 }
 
-export async function api<T>(path: string, options: { method?: string; body?: Json } = {}): Promise<T> {
+export async function api<T>(path: string, options: { method?: string; body?: Body } = {}): Promise<T> {
   const method = options.method ?? "GET";
   let res: Response;
   try {

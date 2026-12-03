@@ -3,7 +3,7 @@
 from functools import lru_cache
 from typing import Literal, Self
 
-from pydantic import Field, SecretStr, model_validator
+from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 DEV_JWT_SECRET = "dev-only-insecure-secret-change-me"  # noqa: S105 - só vale fora de produção
@@ -55,6 +55,24 @@ class Settings(BaseSettings):
     github_client_id: str | None = None
     github_client_secret: SecretStr | None = None
     oauth_state_minutes: int = 10
+
+    # --- IA (provedor configurável; docs/decisions.md #4 e #39) ---
+    # fake = IA simulada, sem custo e sem rede (desenvolvimento e demonstração)
+    llm_provider: Literal["anthropic", "openai_compatible", "fake"] | None = None
+    llm_model: str | None = None
+    llm_api_key: SecretStr | None = None
+    llm_base_url: str | None = None
+    llm_timeout_s: float = 60.0
+
+    @field_validator("llm_provider", "llm_model", "llm_api_key", "llm_base_url", mode="before")
+    @classmethod
+    def _blank_is_unset(cls, value: object) -> object:
+        """`LLM_PROVIDER=` vazio no .env vale como "não configurado"."""
+        return None if isinstance(value, str) and not value.strip() else value
+
+    ai_monthly_budget_usd_default: float = 5.0
+    # Upload de currículos
+    resume_max_bytes: int = 5 * 1024 * 1024
 
     # --- E-mail (local: Mailpit) ---
     smtp_host: str = "localhost"

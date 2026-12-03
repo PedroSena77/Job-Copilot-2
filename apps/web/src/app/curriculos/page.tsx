@@ -1,12 +1,20 @@
 import type { Metadata } from "next";
 
-import { PagePlaceholder } from "@/components/page-placeholder";
-import { findNavItem } from "@/lib/nav";
+import { ResumeLibrary } from "@/components/resumes/resume-library";
 
-const item = findNavItem("/curriculos");
+export const metadata: Metadata = { title: "Currículos" };
 
-export const metadata: Metadata = { title: item.label };
-
-export default function Page() {
-  return <PagePlaceholder item={item} />;
+export default function ResumesPage() {
+  return (
+    <div className="flex max-w-4xl flex-col gap-6">
+      <header>
+        <h1 className="font-display text-3xl font-semibold">Currículos</h1>
+        <p className="mt-2 text-sm text-muted-foreground">
+          Seu currículo base é a fonte de tudo o que o app gera. Revise cada
+          item com cuidado.
+        </p>
+      </header>
+      <ResumeLibrary />
+    </div>
+  );
 }
