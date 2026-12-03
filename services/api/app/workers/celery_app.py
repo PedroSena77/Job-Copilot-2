@@ -1,9 +1,11 @@
 """Celery: worker (tarefas assíncronas) e beat (agendamentos).
 
-Tarefas de negócio (extração de CV, matching, descoberta de vagas) entram nas próximas fases.
+Agendamentos (UTC): coleta do catálogo de vagas a cada hora (cada quadro é consultado no
+máximo uma vez por dia; os parados, uma vez por semana) e limpeza das descobertas antigas.
 """
 
 from celery import Celery
+from celery.schedules import crontab
 
 from app.core.config import get_settings
 
@@ -24,5 +26,14 @@ celery_app.conf.update(
     task_acks_late=True,
     worker_prefetch_multiplier=1,
     task_time_limit=300,
-    beat_schedule={},
+    beat_schedule={
+        "discovery-collect-boards": {
+            "task": "discovery.collect_boards",
+            "schedule": crontab(minute=17),
+        },
+        "discovery-expire": {
+            "task": "discovery.expire",
+            "schedule": crontab(hour=6, minute=41),
+        },
+    },
 )

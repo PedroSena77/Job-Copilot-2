@@ -128,6 +128,8 @@ e mostra o campo de texto). Vagas de Greenhouse/Lever identificadas no link usam
    guardando todas as origens (preferência de exibição: ATS > agregador > alerta).
 2. Pré-filtro SEM LLM: filtros rígidos do perfil (modelo de trabalho, local, idioma),
    busca textual e similaridade por embedding (pgvector) → `prefilter_score` + motivos.
+   **v1 (implementada):** só busca textual + filtros; regras em
+   `services/api/app/services/discovery/prefilter.py`. Embeddings ficam para a v2 (ADR #65).
 3. Resumo diário ou semanal (in-app + e-mail opcional) com as N melhores, cada uma com link original.
 4. Análise completa por LLM só quando o usuário clica "Analisar" (ou top N automático,
    se ativado, dentro do limite de custo mensal).

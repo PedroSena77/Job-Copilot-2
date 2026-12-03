@@ -2555,6 +2555,467 @@
           }
         }
       }
+    },
+    "/api/v1/discovery/status": {
+      "get": {
+        "tags": [
+          "discovery"
+        ],
+        "summary": "Discovery Status",
+        "operationId": "discovery_status_api_v1_discovery_status_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DiscoveryStatusOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/saved-searches": {
+      "get": {
+        "tags": [
+          "discovery"
+        ],
+        "summary": "List Searches",
+        "operationId": "list_searches_api_v1_saved_searches_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/SavedSearchOut"
+                  },
+                  "type": "array",
+                  "title": "Response List Searches Api V1 Saved Searches Get"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "discovery"
+        ],
+        "summary": "Create Search",
+        "operationId": "create_search_api_v1_saved_searches_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SavedSearchIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SavedSearchRunOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/saved-searches/{search_id}": {
+      "put": {
+        "tags": [
+          "discovery"
+        ],
+        "summary": "Update Search",
+        "operationId": "update_search_api_v1_saved_searches__search_id__put",
+        "parameters": [
+          {
+            "name": "search_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Search Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SavedSearchIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SavedSearchRunOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "discovery"
+        ],
+        "summary": "Delete Search",
+        "operationId": "delete_search_api_v1_saved_searches__search_id__delete",
+        "parameters": [
+          {
+            "name": "search_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Search Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/saved-searches/{search_id}/run": {
+      "post": {
+        "tags": [
+          "discovery"
+        ],
+        "summary": "Run Search",
+        "operationId": "run_search_api_v1_saved_searches__search_id__run_post",
+        "parameters": [
+          {
+            "name": "search_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Search Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SavedSearchRunOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/company-follows": {
+      "get": {
+        "tags": [
+          "discovery"
+        ],
+        "summary": "List Follows",
+        "operationId": "list_follows_api_v1_company_follows_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CompanyFollowOut"
+                  },
+                  "type": "array",
+                  "title": "Response List Follows Api V1 Company Follows Get"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "discovery"
+        ],
+        "summary": "Follow",
+        "operationId": "follow_api_v1_company_follows_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CompanyFollowIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompanyFollowOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/company-follows/{follow_id}": {
+      "delete": {
+        "tags": [
+          "discovery"
+        ],
+        "summary": "Unfollow",
+        "operationId": "unfollow_api_v1_company_follows__follow_id__delete",
+        "parameters": [
+          {
+            "name": "follow_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Follow Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/discovered-jobs": {
+      "get": {
+        "tags": [
+          "discovery"
+        ],
+        "summary": "List Discovered",
+        "operationId": "list_discovered_api_v1_discovered_jobs_get",
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/DiscoveredJobStatus",
+              "default": "new"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DiscoveredJobOut"
+                  },
+                  "title": "Response List Discovered Api V1 Discovered Jobs Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/discovered-jobs/{item_id}/import": {
+      "post": {
+        "tags": [
+          "discovery"
+        ],
+        "summary": "Import Item",
+        "operationId": "import_item_api_v1_discovered_jobs__item_id__import_post",
+        "parameters": [
+          {
+            "name": "item_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Item Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/discovered-jobs/{item_id}/dismiss": {
+      "post": {
+        "tags": [
+          "discovery"
+        ],
+        "summary": "Dismiss",
+        "operationId": "dismiss_api_v1_discovered_jobs__item_id__dismiss_post",
+        "parameters": [
+          {
+            "name": "item_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Item Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -2630,6 +3091,14 @@
           "importance"
         ],
         "title": "ATSKeywordOut"
+      },
+      "AggregatorSource": {
+        "type": "string",
+        "enum": [
+          "jooble",
+          "adzuna"
+        ],
+        "title": "AggregatorSource"
       },
       "AnswerIn": {
         "properties": {
@@ -2994,6 +3463,68 @@
           "sources"
         ],
         "title": "ChangeOut"
+      },
+      "CompanyFollowIn": {
+        "properties": {
+          "url": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 8,
+            "title": "Url"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "url"
+        ],
+        "title": "CompanyFollowIn"
+      },
+      "CompanyFollowOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "ats": {
+            "type": "string",
+            "title": "Ats"
+          },
+          "board_token": {
+            "type": "string",
+            "title": "Board Token"
+          },
+          "company_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Company Name"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "open_jobs": {
+            "type": "integer",
+            "title": "Open Jobs"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "ats",
+          "board_token",
+          "company_name",
+          "status",
+          "open_jobs"
+        ],
+        "title": "CompanyFollowOut"
       },
       "ConsentChoice": {
         "properties": {
@@ -3560,6 +4091,213 @@
         ],
         "title": "DimensionOut"
       },
+      "DiscoveredJobOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "company": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Company"
+          },
+          "location": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location"
+          },
+          "work_mode": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Work Mode"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "canonical_url": {
+            "type": "string",
+            "title": "Canonical Url"
+          },
+          "snippet": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Snippet"
+          },
+          "posted_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Posted At"
+          },
+          "prefilter_score": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prefilter Score"
+          },
+          "prefilter_reasons": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Prefilter Reasons"
+          },
+          "low_confidence": {
+            "type": "boolean",
+            "title": "Low Confidence"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "first_seen_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "First Seen At"
+          },
+          "job_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Job Id"
+          },
+          "search_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Search Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "company",
+          "location",
+          "work_mode",
+          "source",
+          "canonical_url",
+          "snippet",
+          "posted_at",
+          "prefilter_score",
+          "prefilter_reasons",
+          "low_confidence",
+          "status",
+          "first_seen_at",
+          "job_id"
+        ],
+        "title": "DiscoveredJobOut",
+        "description": "Pré-relevância é do pré-filtro (sem IA); NUNCA é a nota de aderência."
+      },
+      "DiscoveredJobStatus": {
+        "type": "string",
+        "enum": [
+          "new",
+          "dismissed",
+          "imported",
+          "expired"
+        ],
+        "title": "DiscoveredJobStatus"
+      },
+      "DiscoveryStatusOut": {
+        "properties": {
+          "consent": {
+            "type": "boolean",
+            "title": "Consent"
+          },
+          "searches": {
+            "type": "integer",
+            "title": "Searches"
+          },
+          "follows": {
+            "type": "integer",
+            "title": "Follows"
+          },
+          "companies_in_catalog": {
+            "type": "integer",
+            "title": "Companies In Catalog"
+          },
+          "open_jobs_in_catalog": {
+            "type": "integer",
+            "title": "Open Jobs In Catalog"
+          },
+          "last_collected_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Collected At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "consent",
+          "searches",
+          "follows",
+          "companies_in_catalog",
+          "open_jobs_in_catalog",
+          "last_collected_at"
+        ],
+        "title": "DiscoveryStatusOut"
+      },
       "EmailIn": {
         "properties": {
           "email": {
@@ -3744,6 +4482,25 @@
           "checks"
         ],
         "title": "HealthResponse"
+      },
+      "ImportOut": {
+        "properties": {
+          "job_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Job Id"
+          },
+          "created": {
+            "type": "boolean",
+            "title": "Created"
+          }
+        },
+        "type": "object",
+        "required": [
+          "job_id",
+          "created"
+        ],
+        "title": "ImportOut"
       },
       "JobDetailOut": {
         "properties": {
@@ -6079,6 +6836,188 @@
           "action"
         ],
         "title": "ReviewIn"
+      },
+      "SavedSearchIn": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "keywords": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 20,
+            "minItems": 1,
+            "title": "Keywords"
+          },
+          "locations": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 20,
+            "title": "Locations"
+          },
+          "work_modes": {
+            "items": {
+              "$ref": "#/components/schemas/WorkMode"
+            },
+            "type": "array",
+            "title": "Work Modes"
+          },
+          "seniority": {
+            "items": {
+              "$ref": "#/components/schemas/Seniority"
+            },
+            "type": "array",
+            "title": "Seniority"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/AggregatorSource"
+            },
+            "type": "array",
+            "title": "Sources"
+          },
+          "frequency": {
+            "$ref": "#/components/schemas/SearchFrequency",
+            "default": "daily"
+          },
+          "active": {
+            "type": "boolean",
+            "title": "Active",
+            "default": true
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "keywords"
+        ],
+        "title": "SavedSearchIn"
+      },
+      "SavedSearchOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "keywords": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Keywords"
+          },
+          "locations": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Locations"
+          },
+          "work_modes": {
+            "items": {
+              "$ref": "#/components/schemas/WorkMode"
+            },
+            "type": "array",
+            "title": "Work Modes"
+          },
+          "seniority": {
+            "items": {
+              "$ref": "#/components/schemas/Seniority"
+            },
+            "type": "array",
+            "title": "Seniority"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/AggregatorSource"
+            },
+            "type": "array",
+            "title": "Sources"
+          },
+          "frequency": {
+            "$ref": "#/components/schemas/SearchFrequency"
+          },
+          "active": {
+            "type": "boolean",
+            "title": "Active"
+          },
+          "last_run_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Run At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "created_at",
+          "name",
+          "keywords",
+          "locations",
+          "work_modes",
+          "seniority",
+          "sources",
+          "frequency",
+          "active",
+          "last_run_at",
+          "updated_at"
+        ],
+        "title": "SavedSearchOut"
+      },
+      "SavedSearchRunOut": {
+        "properties": {
+          "search": {
+            "$ref": "#/components/schemas/SavedSearchOut"
+          },
+          "new_discoveries": {
+            "type": "integer",
+            "title": "New Discoveries"
+          }
+        },
+        "type": "object",
+        "required": [
+          "search",
+          "new_discoveries"
+        ],
+        "title": "SavedSearchRunOut"
+      },
+      "SearchFrequency": {
+        "type": "string",
+        "enum": [
+          "daily",
+          "weekly"
+        ],
+        "title": "SearchFrequency"
       },
       "Seniority": {
         "type": "string",

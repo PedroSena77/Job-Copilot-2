@@ -17,7 +17,8 @@ from app.core.config import Settings
 from app.core.logging import get_logger
 from app.core.storage import FileStore, user_prefix
 from app.models import Job, JobRequirement, User
-from app.models.enums import AIPurpose, ExtractionStatus, JobSource
+from app.models.enums import AIPurpose, BoardDiscoveredVia, ExtractionStatus, JobSource
+from app.services.discovery.catalog import register_from_url
 from app.services.documents import MIME, DocumentError, detect_kind, extract_text
 from app.services.fetch import FetchedJob, canonical_url
 
@@ -104,6 +105,7 @@ def create_from_text(db: Session, user: User, *, text: str, source_url: str | No
         if urlsplit(source_url.strip()).scheme not in {"http", "https"}:
             raise JobError("O link da vaga deve começar com http:// ou https://.")
         url = canonical_url(source_url)
+        register_from_url(db, url, BoardDiscoveredVia.MANUAL_URL)  # só lê o texto do link
     clean = _normalize_paste(text)
     check_duplicate(db, user, url=url, text=clean)
     job = _new_job(user, JobSource.MANUAL_TEXT, clean, source_url=url)
@@ -144,6 +146,8 @@ def create_from_file(
 
 def create_from_fetched(db: Session, user: User, fetched: FetchedJob) -> Job:
     check_duplicate(db, user, url=fetched.url, text=None)
+    # O catálogo cresce com links de Greenhouse/Lever que passam pelo app (docs/job-sources.md).
+    register_from_url(db, fetched.url, BoardDiscoveredVia.MANUAL_URL)
     job = _new_job(
         user,
         JobSource(fetched.source),

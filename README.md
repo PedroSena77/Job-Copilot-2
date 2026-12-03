@@ -22,7 +22,9 @@ Especificação completa em [`docs/`](docs) e regras do projeto em [`CLAUDE.md`]
 | 7a | CV direcionado: geração verificada e revisão frase a frase | ✅ |
 | 7b | Checagem de ATS e exportação (Word e PDF) | ✅ |
 | 7c | Carta de apresentação | ✅ |
-| 8 | Busca automática de vagas | ⏳ |
+| 8a | Busca automática: buscas salvas, catálogo Greenhouse/Lever, pré-filtro, Descobertas | ✅ |
+| 8b | Agregadores (Jooble, Adzuna) | ⏳ |
+| 8c | Alertas por e-mail encaminhados | ⏳ |
 | 8–10 | Ver [`docs/kickoff-prompt.md`](docs/kickoff-prompt.md) | — |
 
 ## Pré-requisitos

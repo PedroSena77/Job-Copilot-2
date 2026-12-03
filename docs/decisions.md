@@ -68,6 +68,11 @@ Status: aceitas em 2026-11-30. Revisar antes de mudar; registrar nova entrada ao
 | 62 | Depois de revisar as frases, a pessoa pode editar o texto inteiro; o verificador roda sobre ele (alertas, e recusa data/empresa que o CV não mostra) e dá para voltar às frases aprovadas | Liberdade de ajuste sem perder a checagem |
 | 63 | Exportação da carta: nome, contato, cidade e data por extenso, parágrafos e assinatura; nome do arquivo `Nome-Sobrenome-Carta-Cargo`; mesmas checagens de formato do CV, menos títulos de seção e datas MM/AAAA. Botão "Copiar texto" para formulários de candidatura | Formulários costumam pedir a carta colada |
 | 64 | Painel de exportação virou componente genérico (CV e carta) | Mesmo comportamento e checagens nos dois |
+| 65 | Pré-filtro v1 só por texto (sem embeddings): palavra-chave no título 60 / na descrição 35, filtros rígidos de modelo e local, senioridade, empresa seguida; mínimo 40 para entrar. Campo `embedding` continua previsto para uma v2 | A API da Claude não tem embeddings; evitar um segundo provedor pago agora (combinado com o usuário em 2026-12-03) |
+| 66 | Coleta do catálogo pelo Celery beat a cada hora (minuto 17), consultando só quadros vencidos (diário ~20 h; sem vagas há 30 dias → semanal; 404 → inválido; 5 falhas seguidas → inativo). Semente versionada em `app/services/discovery/seed_boards.json` (Nubank e BEES no Greenhouse; CloudWalk e Jeeves no Lever, conferidos em 2026-12-03) | docs/job-sources.md, Camada 2 |
+| 67 | Busca salva nova ou editada cruza na hora com as vagas abertas do catálogo (últimos 30 dias), sem chamar a rede | A pessoa vê resultado imediato, sem esperar a coleta diária |
+| 68 | Descoberta exige o consentimento `job_discovery` (sem ele nada é cruzado nem mostrado); levar para Oportunidades usa o mesmo fluxo da importação manual (exige `ai_processing`) e reaproveita a vaga se o link já existir | LGPD e um caminho só para vagas |
+| 69 | Links de Greenhouse/Lever importados à mão (texto com link, link, ou descoberta) cadastram o quadro no catálogo; só o TEXTO do link é lido | Catálogo cresce sem ação do usuário |
 
 ## Itens em aberto (não bloqueiam a fase 1)
 - Confirmar cobertura do Brasil e cota da chave gratuita do Adzuna e do Jooble.

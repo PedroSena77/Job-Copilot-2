@@ -1,0 +1,9 @@
+{
+  "_comment": "Semente do catálogo (docs/job-sources.md, Camada 2). Só quadros públicos de Greenhouse e Lever, conferidos em 2026-12-03. Token que deixar de existir vira 'invalid' sozinho na primeira coleta.",
+  "boards": [
+    {"ats": "greenhouse", "token": "nubank", "company": "Nubank"},
+    {"ats": "greenhouse", "token": "bees", "company": "BEES"},
+    {"ats": "lever", "token": "cloudwalk", "company": "CloudWalk"},
+    {"ats": "lever", "token": "tryjeeves", "company": "Jeeves"}
+  ]
+}

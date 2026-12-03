@@ -1,6 +1,16 @@
 from fastapi import APIRouter
 
-from app.api.v1 import auth, cover_letters, jobs, matches, me, privacy, resumes, tailoring
+from app.api.v1 import (
+    auth,
+    cover_letters,
+    discovery,
+    jobs,
+    matches,
+    me,
+    privacy,
+    resumes,
+    tailoring,
+)
 
 router = APIRouter(prefix="/api/v1")
 router.include_router(auth.router)
@@ -11,3 +21,4 @@ router.include_router(jobs.router)
 router.include_router(matches.router)
 router.include_router(tailoring.router)
 router.include_router(cover_letters.router)
+router.include_router(discovery.router)

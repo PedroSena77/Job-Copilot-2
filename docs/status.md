@@ -54,8 +54,14 @@ Atualizado em 2026-12-03. Leia junto com `CLAUDE.md` e `docs/decisions.md`.
   `app/ai/fake_cover.py`, rotas `/api/v1/jobs/{id}/cover-letter` e `/api/v1/cover-letters/*`.
   Front: `/oportunidades/[id]/carta`. 207 testes da API, 57 do front, fluxo validado no navegador
   com download e "copiar texto" (8 passos).
-- Próxima: fase 8 (busca automática de vagas: agregadores, catálogo Greenhouse/Lever, alertas por
-  e-mail encaminhados).
+- Fase 8a (descoberta): `app/services/discovery/` (catálogo e coleta em `catalog.py`, leitura das
+  APIs públicas em `ats_clients.py`, pré-filtro v1 por texto em `prefilter.py`, buscas/seguir/
+  importar em `service.py`, semente em `seed_boards.json`), tarefas `discovery.collect_boards`
+  (beat a cada hora) e `discovery.expire` (diária), rotas `/api/v1/saved-searches`,
+  `/api/v1/company-follows`, `/api/v1/discovered-jobs`, `/api/v1/discovery/status`. Front: `/`
+  (Descobertas) e `/fontes`. 232 testes da API, 63 do front, fluxo validado no navegador (8 passos,
+  com o catálogo alimentado por respostas simuladas; a rede deste ambiente não acessa Greenhouse/Lever).
+- Próxima: fase 8b (agregadores Jooble e Adzuna; chaves gratuitas criadas pelo usuário).
 - Repositório oficial: https://github.com/PedroSena77/Job-Copilot-2 (envio manual pelo navegador).
 
 ## Verificado na fase 1

@@ -1,13 +1,16 @@
-import { ApiStatus } from "@/components/api-status";
-import { PagePlaceholder } from "@/components/page-placeholder";
-import { findNavItem } from "@/lib/nav";
-
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
+import { Discoveries } from "@/components/discovery/discoveries";
 
 export default function HomePage() {
   return (
-    <PagePlaceholder item={findNavItem("/")}>
-      <ApiStatus apiUrl={API_URL} />
-    </PagePlaceholder>
+    <div className="flex max-w-4xl flex-col gap-6">
+      <header>
+        <h1 className="font-display text-3xl font-semibold">Descobertas</h1>
+        <p className="mt-2 text-sm text-muted-foreground">
+          Vagas que o app encontrou para você nas fontes públicas. Você decide
+          quais levar adiante.
+        </p>
+      </header>
+      <Discoveries />
+    </div>
   );
 }
