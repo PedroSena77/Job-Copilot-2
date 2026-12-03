@@ -1,5 +1,6 @@
 from pydantic import EmailStr, Field
 
+from app.models.enums import OAuthProvider
 from app.schemas.common import Schema
 from app.schemas.identity import UserOut
 
@@ -30,3 +31,7 @@ class MessageOut(Schema):
 
 class SessionOut(Schema):
     user: UserOut
+
+
+class OAuthProvidersOut(Schema):
+    providers: list[OAuthProvider]

@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 
 import { useAuth } from "@/components/auth-provider";
+import { OAUTH_ERRORS, OAuthButtons } from "@/components/auth/oauth-buttons";
 import { Button } from "@/components/ui/button";
 import { Field, FormAlert } from "@/components/ui/form";
 import { api, ApiError } from "@/lib/api";
@@ -22,6 +23,8 @@ export function LoginForm() {
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const next = safeNext(params.get("next"));
+  const errorCode = params.get("erro");
+  const oauthError = errorCode ? (OAUTH_ERRORS[errorCode] ?? OAUTH_ERRORS.falha_provedor) : null;
 
   useEffect(() => {
     if (status === "authenticated") router.replace(next);
@@ -52,7 +55,9 @@ export function LoginForm() {
       {params.get("motivo") === "senha-redefinida" && (
         <FormAlert kind="success">Senha alterada. Entre com a nova senha.</FormAlert>
       )}
+      {oauthError && <FormAlert kind="error">{oauthError}</FormAlert>}
       {error && <FormAlert kind="error">{error}</FormAlert>}
+      <OAuthButtons next={next} />
       <Field id="email" name="email" type="email" label="E-mail" autoComplete="email" required />
       <Field
         id="password"

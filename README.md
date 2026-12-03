@@ -14,7 +14,8 @@ Especificação completa em [`docs/`](docs) e regras do projeto em [`CLAUDE.md`]
 | 1 | Fundação: monorepo, Docker Compose, Makefile, CI | ✅ |
 | 2 | Banco: modelos, migração inicial, schemas | ✅ |
 | 3a | Cadastro, login, confirmação de e-mail, recuperação de senha | ✅ |
-| 3b–3c | Login com Google/GitHub; consentimentos, perfil, privacidade | ⏳ |
+| 3b | Login com Google e GitHub ([como ativar](docs/oauth-setup.md)) | ✅ |
+| 3c | Consentimentos, perfil, privacidade | ⏳ |
 | 4–10 | Ver [`docs/kickoff-prompt.md`](docs/kickoff-prompt.md) | — |
 
 ## Pré-requisitos

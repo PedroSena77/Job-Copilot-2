@@ -1,7 +1,8 @@
 from typing import Annotated
 
+import httpx
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, RedirectResponse
 
 from app.api.deps import (
     REFRESH_COOKIE,
@@ -13,12 +14,24 @@ from app.api.deps import (
     set_session_cookies,
 )
 from app.core.email import EmailSender, get_email_sender
+from app.core.logging import get_logger
 from app.core.rate_limit import RateLimiter, get_rate_limiter
-from app.schemas.auth import EmailIn, LoginIn, MessageOut, ResetPasswordIn, SessionOut, TokenIn
+from app.models.enums import OAuthProvider
+from app.schemas.auth import (
+    EmailIn,
+    LoginIn,
+    MessageOut,
+    OAuthProvidersOut,
+    ResetPasswordIn,
+    SessionOut,
+    TokenIn,
+)
 from app.schemas.identity import RegisterIn, UserOut
 from app.services import auth as svc
+from app.services import oauth
 
 router = APIRouter(prefix="/auth", tags=["auth"])
+log = get_logger(__name__)
 
 Sender = Annotated[EmailSender, Depends(get_email_sender)]
 Limiter = Annotated[RateLimiter, Depends(get_rate_limiter)]
@@ -147,3 +160,80 @@ def reset_password(data: ResetPasswordIn, db: DbSession) -> MessageOut:
     if not svc.reset_password(db, data.token, data.password):
         raise INVALID_LINK
     return MessageOut(message="Senha alterada. Entre com a nova senha.")
+
+
+# --- Login com Google e GitHub ---
+
+OAUTH_COOKIE = "jc_oauth"
+OAUTH_COOKIE_PATH = "/api/v1/auth/oauth"
+OAuthHttp = Annotated[httpx.Client, Depends(oauth.get_oauth_http)]
+
+
+def _safe_next(next_path: str | None) -> str:
+    if next_path and next_path.startswith("/") and not next_path.startswith("//"):
+        return next_path
+    return "/"
+
+
+def _login_error(settings: AppSettings, code: str) -> RedirectResponse:
+    resp = RedirectResponse(f"{settings.app_url}/login?erro={code}", status_code=302)
+    resp.delete_cookie(OAUTH_COOKIE, path=OAUTH_COOKIE_PATH, domain=settings.cookie_domain)
+    return resp
+
+
+@router.get("/oauth/providers", response_model=OAuthProvidersOut)
+def oauth_providers(settings: AppSettings) -> OAuthProvidersOut:
+    return OAuthProvidersOut(providers=oauth.enabled_providers(settings))
+
+
+@router.get("/oauth/{provider}/authorize", status_code=302, response_class=RedirectResponse)
+def oauth_authorize(
+    provider: OAuthProvider, settings: AppSettings, next: str | None = None
+) -> RedirectResponse:
+    try:
+        url, state_cookie = oauth.build_authorization(provider, _safe_next(next), settings)
+    except oauth.OAuthError as exc:
+        return _login_error(settings, exc.code)
+    resp = RedirectResponse(url, status_code=302)
+    resp.set_cookie(
+        OAUTH_COOKIE,
+        state_cookie,
+        max_age=settings.oauth_state_minutes * 60,
+        httponly=True,
+        secure=settings.cookie_secure,
+        samesite="lax",
+        path=OAUTH_COOKIE_PATH,
+        domain=settings.cookie_domain,
+    )
+    return resp
+
+
+@router.get("/oauth/{provider}/callback", status_code=302, response_class=RedirectResponse)
+def oauth_callback(
+    provider: OAuthProvider,
+    request: Request,
+    db: DbSession,
+    settings: AppSettings,
+    http: OAuthHttp,
+    code: str | None = None,
+    state: str | None = None,
+    error: str | None = None,
+) -> RedirectResponse:
+    if error or not code:
+        return _login_error(settings, "cancelado")
+    try:
+        data = oauth.read_state(request.cookies.get(OAUTH_COOKIE), provider, state, settings)
+        identity = oauth.fetch_identity(provider, code, data.get("verifier"), settings, http)
+        user = oauth.resolve_user(db, provider, identity)
+    except oauth.OAuthError as exc:
+        log.info("oauth_failed", provider=provider.value, reason=exc.code)
+        return _login_error(settings, exc.code)
+
+    tokens = svc.start_session(db, user, settings)
+    resp = RedirectResponse(f"{settings.app_url}{_safe_next(data.get('next'))}", status_code=302)
+    set_session_cookies(
+        resp, access=tokens.access, refresh=tokens.refresh, csrf=tokens.csrf, settings=settings
+    )
+    resp.delete_cookie(OAUTH_COOKIE, path=OAUTH_COOKIE_PATH, domain=settings.cookie_domain)
+    log.info("login_succeeded_oauth", user_id=str(user.id), provider=provider.value)
+    return resp

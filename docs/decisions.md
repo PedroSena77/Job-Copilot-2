@@ -37,6 +37,8 @@ Status: aceitas em 2026-11-30. Revisar antes de mudar; registrar nova entrada ao
 | 31 | Login permitido antes de confirmar o e-mail, com aviso fixo no app; recursos que enviam e-mail ou usam IA podem exigir e-mail confirmado nas próximas fases | Não trava o primeiro uso |
 | 32 | Respostas que não revelam contas existentes (cadastro, login, esqueci a senha) e limite de tentativas de login por e-mail (5/15 min) e por IP (20/15 min) no Redis | Evita enumeração de usuários e força bruta |
 | 33 | E-mail local via Mailpit (`axllent/mailpit`, caixa em http://localhost:8025); provedor de produção escolhido na publicação | Testar e-mails sem enviar nada de verdade |
+| 34 | OAuth próprio (httpx), sem biblioteca de sessão: `state` assinado em cookie httpOnly de 10 min, PKCE no Google, só identidade guardada; provedores aparecem apenas se configurados | Menos dependências, testável com provedores simulados |
+| 35 | Vínculo de conta por e-mail só quando o provedor confirma o e-mail; conta local não confirmada com o mesmo e-mail perde a senha e as sessões no vínculo | Protege contra pré-cadastro do e-mail de outra pessoa (tomada de conta) |
 
 ## Itens em aberto (não bloqueiam a fase 1)
 - Confirmar cobertura do Brasil e cota da chave gratuita do Adzuna e do Jooble.

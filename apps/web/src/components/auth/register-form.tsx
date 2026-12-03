@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
 
+import { OAuthButtons } from "@/components/auth/oauth-buttons";
 import { Button } from "@/components/ui/button";
 import { Field, FormAlert } from "@/components/ui/form";
 import { api, ApiError } from "@/lib/api";
@@ -61,6 +62,7 @@ export function RegisterForm() {
     <form onSubmit={onSubmit} className="flex flex-col gap-4" noValidate>
       <h1 className="font-display text-2xl font-semibold">Criar conta</h1>
       {error && <FormAlert kind="error">{error}</FormAlert>}
+      <OAuthButtons />
       <Field id="full_name" name="full_name" label="Nome (opcional)" autoComplete="name" />
       <Field id="email" name="email" type="email" label="E-mail" autoComplete="email" required />
       <Field

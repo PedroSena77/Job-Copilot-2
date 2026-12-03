@@ -18,6 +18,12 @@ x-api-env: &api-env
   JWT_SECRET: ${JWT_SECRET:-}
   COOKIE_SECURE: ${COOKIE_SECURE:-false}
   SMTP_HOST: mailpit
+  # Login com Google e GitHub: preencha no .env (guia em docs/oauth-setup.md).
+  API_PUBLIC_URL: ${API_PUBLIC_URL:-http://localhost:8000}
+  GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+  GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+  GITHUB_CLIENT_ID: ${GITHUB_CLIENT_ID:-}
+  GITHUB_CLIENT_SECRET: ${GITHUB_CLIENT_SECRET:-}
   SMTP_PORT: 1025
 
 x-api-base: &api-base

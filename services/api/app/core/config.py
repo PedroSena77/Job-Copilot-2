@@ -43,6 +43,15 @@ class Settings(BaseSettings):
     login_max_attempts: int = 5
     login_window_minutes: int = 15
 
+    # --- Login com Google e GitHub (provedor só aparece se client id e secret existirem) ---
+    # URL pública da API: base do redirect_uri cadastrado nos provedores
+    api_public_url: str = "http://localhost:8000"
+    google_client_id: str | None = None
+    google_client_secret: SecretStr | None = None
+    github_client_id: str | None = None
+    github_client_secret: SecretStr | None = None
+    oauth_state_minutes: int = 10
+
     # --- E-mail (local: Mailpit) ---
     smtp_host: str = "localhost"
     smtp_port: int = 1025

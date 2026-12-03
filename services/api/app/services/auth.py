@@ -46,7 +46,7 @@ def _now() -> datetime:
     return datetime.now(UTC)
 
 
-def _find_user_by_email(db: Session, email: str) -> User | None:
+def find_user_by_email(db: Session, email: str) -> User | None:
     return db.scalar(select(User).where(func.lower(User.email) == normalize_email(email)))
 
 
@@ -101,7 +101,7 @@ def register(
 ) -> None:
     """Sempre responde igual para quem chama: não revela se o e-mail já tem conta."""
     email = normalize_email(email)
-    existing = _find_user_by_email(db, email)
+    existing = find_user_by_email(db, email)
     if existing is not None:
         send_safely(
             sender,
@@ -182,7 +182,7 @@ def authenticate(
     if any(limiter.count(k) >= lim for k, lim in zip(keys, limits, strict=False)):
         raise TooManyAttemptsError
 
-    user = _find_user_by_email(db, email)
+    user = find_user_by_email(db, email)
     if not verify_password(password, user.password_hash if user else None) or user is None:
         window = settings.login_window_minutes * 60
         for key in keys:
@@ -262,7 +262,7 @@ def end_session(db: Session, refresh: str | None) -> None:
 def request_password_reset(
     db: Session, email: str, *, sender: EmailSender, settings: Settings
 ) -> None:
-    user = _find_user_by_email(db, email)
+    user = find_user_by_email(db, email)
     if user is None:
         return  # mesma resposta para quem chama; nada é enviado
     token = _issue_email_token(

@@ -10,7 +10,10 @@ Atualizado em 2026-12-02. Leia junto com `CLAUDE.md` e `docs/decisions.md`.
 - Fase 3a (cadastro/login): API em `app/api/v1/auth.py` + `app/services/auth.py`, migração 0002
   (`auth_sessions`, `email_tokens`), telas em `apps/web/src/app/(auth)/`, páginas do app protegidas
   por `AuthGuard`. 44 testes da API, 19 do front, fluxo completo validado no navegador.
-- Próxima: 3b (login com Google/GitHub) e 3c (consentimentos, perfil, exportar/excluir dados).
+- Fase 3b (login com Google/GitHub): `app/services/oauth.py`, rotas `/api/v1/auth/oauth/*`,
+  botões em `components/auth/oauth-buttons.tsx`, guia em `docs/oauth-setup.md`. 55 testes da API,
+  22 do front. Para usar de verdade, criar os apps nos provedores (guia).
+- Próxima: 3c (consentimentos, perfil, exportar/excluir dados).
 - Repositório oficial: https://github.com/PedroSena77/Job-Copilot-2 (envio manual pelo navegador).
 
 ## Verificado na fase 1
