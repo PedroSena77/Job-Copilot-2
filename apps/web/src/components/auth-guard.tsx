@@ -9,13 +9,16 @@ import { useAuth } from "@/components/auth-provider";
 export function AuthGuard({ children }: { children: ReactNode }) {
   const auth = useAuth();
   const { status } = auth;
-  const redirectTo = auth.status === "unauthenticated" ? auth.redirectTo : undefined;
+  const redirectTo =
+    auth.status === "unauthenticated" ? auth.redirectTo : undefined;
   const router = useRouter();
   const pathname = usePathname();
 
   useEffect(() => {
     if (status === "unauthenticated") {
-      router.replace(redirectTo ?? `/login?next=${encodeURIComponent(pathname)}`);
+      router.replace(
+        redirectTo ?? `/login?next=${encodeURIComponent(pathname)}`,
+      );
     }
   }, [status, router, pathname, redirectTo]);
 

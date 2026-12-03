@@ -17,8 +17,9 @@ Especificação completa em [`docs/`](docs) e regras do projeto em [`CLAUDE.md`]
 | 3b | Login com Google e GitHub ([como ativar](docs/oauth-setup.md)) | ✅ |
 | 3c | Boas-vindas com consentimentos, perfil, configurações, baixar e excluir dados | ✅ |
 | 4 | Upload do currículo (PDF/DOCX), leitura com IA e revisão item por item | ✅ |
-| 5 | Importar vagas (texto, arquivo, link) | ⏳ |
-| 6–10 | Ver [`docs/kickoff-prompt.md`](docs/kickoff-prompt.md) | — |
+| 5 | Importar vagas (texto, arquivo, link), leitura com IA e edição | ✅ |
+| 6 | Análise de aderência vaga × currículo | ⏳ |
+| 7–10 | Ver [`docs/kickoff-prompt.md`](docs/kickoff-prompt.md) | — |
 
 ## Pré-requisitos
 

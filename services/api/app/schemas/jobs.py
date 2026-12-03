@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import Any
 
-from pydantic import Field
+from pydantic import BaseModel, Field
 
 from app.models.enums import (
     DescriptionCompleteness,
@@ -17,6 +17,7 @@ from app.schemas.common import ORMOut, Schema
 
 class JobOut(ORMOut):
     source: JobSource
+    external_id: str | None
     source_url: str | None
     company: str | None
     title: str | None
@@ -57,3 +58,41 @@ class JobRequirementOut(ORMOut):
     is_eliminatory: bool
     evidence: str | None
     user_edited: bool
+
+
+class JobRequirementUpdate(Schema):
+    requirement: str | None = Field(default=None, min_length=1, max_length=500)
+    category: RequirementCategory | None = None
+    priority: RequirementPriority | None = None
+    is_eliminatory: bool | None = None
+    evidence: str | None = Field(default=None, max_length=500)
+
+
+class JobTextIn(Schema):
+    text: str = Field(min_length=80, max_length=60_000)
+    source_url: str | None = Field(default=None, max_length=2000)
+
+
+class JobUrlIn(Schema):
+    url: str = Field(min_length=8, max_length=2000)
+
+
+class ATSKeywordOut(BaseModel):
+    term: str
+    variants: list[str] = []
+    category: str
+    importance: str
+    occurrences: int = 1
+    evidence: str = ""
+
+
+class JobDetailOut(JobOut):
+    description_raw: str
+    requirements: list[JobRequirementOut]
+    ats_keywords: list[ATSKeywordOut]
+    responsibilities: list[str]
+    red_flags: list[str]
+    sector: str | None
+    error: str | None
+    ai_simulated: bool
+    ai_model: str | None

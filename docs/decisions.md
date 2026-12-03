@@ -46,6 +46,10 @@ Status: aceitas em 2026-11-30. Revisar antes de mudar; registrar nova entrada ao
 | 40 | Provedor de IA `fake` (leitor de CV por regras, custo zero) é o padrão do Docker Compose; a interface mostra "IA simulada" sempre que ele é usado | Permite testar o fluxo inteiro sem chave nem custo, sem fingir que é a IA real |
 | 41 | Antes de qualquer envio à IA, o texto do CV passa por `app/ai/redaction.py` (e-mail, telefone, CPF, CNPJ, RG, data de nascimento, CEP e endereço viram marcadores) | Minimização de dados (LGPD): o provedor recebe só o necessário para entender a carreira |
 | 42 | Leitura do CV em segundo plano (Celery); a tela consulta o status a cada 1,5 s; itens extraídos nascem "a revisar" e só itens confirmados servem de fonte; reler o CV preserva os itens já confirmados | O usuário é o dono da verdade sobre a própria carreira |
+| 43 | Leitura de vaga por link em `app/services/fetch.py`: DNS resolvido pelo app, todos os IPs precisam ser públicos e a conexão vai para o IP já validado (`sni_hostname` mantém o TLS); só portas 80/443; até 3 redirecionamentos, cada um validado de novo; robots.txt respeitado; 10 s e 2 MB | Proteção SSRF sem depender do DNS duas vezes (evita troca de DNS no meio da requisição) |
+| 44 | Links de Greenhouse e Lever são lidos pela API pública (sem robots.txt, que vale para páginas); demais páginas usam os dados schema.org `JobPosting` quando existem, senão o texto visível | Texto mais limpo e menos ruído de menus e rodapés |
+| 45 | Vaga repetida (mesmo link canônico ou mesmo texto) responde 409 com o id da existente, checado antes de abrir o link | Evita duplicatas e requisições desnecessárias ao site da empresa |
+| 46 | Ao reler uma vaga, requisitos criados ou editados pelo usuário e os campos principais já editados (cargo, empresa, condições) são preservados | O usuário é a fonte da verdade sobre a vaga, como no CV |
 
 ## Itens em aberto (não bloqueiam a fase 1)
 - Confirmar cobertura do Brasil e cota da chave gratuita do Adzuna e do Jooble.

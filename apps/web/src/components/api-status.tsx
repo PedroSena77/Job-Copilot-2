@@ -2,9 +2,19 @@
 
 import { useEffect, useState } from "react";
 
-type DependencyStatus = { ok: boolean; latency_ms: number; error: string | null };
-type Health = { status: "ok" | "degraded"; checks: Record<string, DependencyStatus> };
-type State = { kind: "loading" } | { kind: "ok"; health: Health } | { kind: "offline" };
+type DependencyStatus = {
+  ok: boolean;
+  latency_ms: number;
+  error: string | null;
+};
+type Health = {
+  status: "ok" | "degraded";
+  checks: Record<string, DependencyStatus>;
+};
+type State =
+  | { kind: "loading" }
+  | { kind: "ok"; health: Health }
+  | { kind: "offline" };
 
 const LABELS: Record<string, string> = {
   database: "Banco de dados",
@@ -18,7 +28,9 @@ export function ApiStatus({ apiUrl }: { apiUrl: string }) {
   useEffect(() => {
     const controller = new AbortController();
     fetch(`${apiUrl}/health`, { signal: controller.signal })
-      .then(async (res) => setState({ kind: "ok", health: (await res.json()) as Health }))
+      .then(async (res) =>
+        setState({ kind: "ok", health: (await res.json()) as Health }),
+      )
       .catch((err: unknown) => {
         if (!(err instanceof DOMException && err.name === "AbortError")) {
           setState({ kind: "offline" });
@@ -28,14 +40,23 @@ export function ApiStatus({ apiUrl }: { apiUrl: string }) {
   }, [apiUrl]);
 
   return (
-    <section aria-labelledby="api-status" className="rounded-xl border bg-card p-6">
+    <section
+      aria-labelledby="api-status"
+      className="rounded-xl border bg-card p-6"
+    >
       <h2 id="api-status" className="mb-3 text-base font-semibold">
         Status do ambiente
       </h2>
-      {state.kind === "loading" && <p className="text-sm text-muted-foreground">Verificando…</p>}
+      {state.kind === "loading" && (
+        <p className="text-sm text-muted-foreground">Verificando…</p>
+      )}
       {state.kind === "offline" && (
-        <p role="status" className="rounded-lg bg-destructive p-3 text-sm text-destructive-foreground">
-          API indisponível. Rode <code>make dev</code> e confira os logs com <code>make logs</code>.
+        <p
+          role="status"
+          className="rounded-lg bg-destructive p-3 text-sm text-destructive-foreground"
+        >
+          API indisponível. Rode <code>make dev</code> e confira os logs com{" "}
+          <code>make logs</code>.
         </p>
       )}
       {state.kind === "ok" && (

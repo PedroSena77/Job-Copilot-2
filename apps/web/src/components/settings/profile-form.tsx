@@ -5,12 +5,25 @@ import { useEffect, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Field, FormAlert } from "@/components/ui/form";
 import { api, ApiError } from "@/lib/api";
-import type { Profile, ProfileUpdate, Seniority, WorkMode } from "@/lib/auth-types";
-import { LANGUAGE_LEVELS, SENIORITY_LABELS, splitList, WORK_MODE_LABELS } from "@/lib/labels";
+import type {
+  Profile,
+  ProfileUpdate,
+  Seniority,
+  WorkMode,
+} from "@/lib/auth-types";
+import {
+  LANGUAGE_LEVELS,
+  SENIORITY_LABELS,
+  splitList,
+  WORK_MODE_LABELS,
+} from "@/lib/labels";
 
 type Language = { language: string; level: string };
 
-export function toProfileUpdate(form: FormData, languages: Language[]): ProfileUpdate {
+export function toProfileUpdate(
+  form: FormData,
+  languages: Language[],
+): ProfileUpdate {
   const seniority = String(form.get("seniority") ?? "");
   return {
     target_roles: splitList(String(form.get("target_roles") ?? "")),
@@ -33,7 +46,10 @@ export function ProfileForm({
 }) {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [languages, setLanguages] = useState<Language[]>([]);
-  const [result, setResult] = useState<{ kind: "error" | "success"; text: string } | null>(null);
+  const [result, setResult] = useState<{
+    kind: "error" | "success";
+    text: string;
+  } | null>(null);
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
@@ -42,10 +58,19 @@ export function ProfileForm({
       .then((p) => {
         if (!active) return;
         setProfile(p);
-        setLanguages(p.languages.map((l) => ({ language: l.language, level: l.level ?? "" })));
+        setLanguages(
+          p.languages.map((l) => ({
+            language: l.language,
+            level: l.level ?? "",
+          })),
+        );
       })
       .catch(() => {
-        if (active) setResult({ kind: "error", text: "Não foi possível carregar o perfil." });
+        if (active)
+          setResult({
+            kind: "error",
+            text: "Não foi possível carregar o perfil.",
+          });
       });
     return () => {
       active = false;
@@ -65,14 +90,22 @@ export function ProfileForm({
       setResult({ kind: "success", text: "Perfil salvo." });
       onSaved?.(saved);
     } catch (err) {
-      setResult({ kind: "error", text: err instanceof ApiError ? err.message : "Não foi possível salvar." });
+      setResult({
+        kind: "error",
+        text:
+          err instanceof ApiError ? err.message : "Não foi possível salvar.",
+      });
     } finally {
       setSaving(false);
     }
   }
 
   if (!profile) {
-    return result ? <FormAlert kind="error">{result.text}</FormAlert> : <p role="status">Carregando perfil…</p>;
+    return result ? (
+      <FormAlert kind="error">{result.text}</FormAlert>
+    ) : (
+      <p role="status">Carregando perfil…</p>
+    );
   }
 
   return (
@@ -103,10 +136,15 @@ export function ProfileForm({
         </select>
       </div>
       <fieldset className="flex flex-col gap-2">
-        <legend className="mb-1.5 text-sm font-medium">Modelos de trabalho que você aceita</legend>
+        <legend className="mb-1.5 text-sm font-medium">
+          Modelos de trabalho que você aceita
+        </legend>
         <div className="flex flex-wrap gap-4">
           {Object.entries(WORK_MODE_LABELS).map(([value, label]) => (
-            <label key={value} className="flex min-h-10 items-center gap-2 text-sm">
+            <label
+              key={value}
+              className="flex min-h-10 items-center gap-2 text-sm"
+            >
               <input
                 type="checkbox"
                 name="work_modes"
@@ -142,7 +180,11 @@ export function ProfileForm({
               label="Idioma"
               value={lang.language}
               onChange={(e) =>
-                setLanguages(languages.map((l, j) => (j === i ? { ...l, language: e.target.value } : l)))
+                setLanguages(
+                  languages.map((l, j) =>
+                    j === i ? { ...l, language: e.target.value } : l,
+                  ),
+                )
               }
             />
             <div className="flex flex-col gap-1.5">
@@ -153,7 +195,11 @@ export function ProfileForm({
                 id={`level-${i}`}
                 value={lang.level}
                 onChange={(e) =>
-                  setLanguages(languages.map((l, j) => (j === i ? { ...l, level: e.target.value } : l)))
+                  setLanguages(
+                    languages.map((l, j) =>
+                      j === i ? { ...l, level: e.target.value } : l,
+                    ),
+                  )
                 }
                 className="min-h-10 rounded-lg border border-input bg-card px-3 text-sm"
               >
@@ -179,7 +225,9 @@ export function ProfileForm({
           type="button"
           variant="outline"
           className="self-start"
-          onClick={() => setLanguages([...languages, { language: "", level: "" }])}
+          onClick={() =>
+            setLanguages([...languages, { language: "", level: "" }])
+          }
         >
           Adicionar idioma
         </Button>

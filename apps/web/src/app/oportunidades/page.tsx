@@ -1,12 +1,21 @@
 import type { Metadata } from "next";
 
-import { PagePlaceholder } from "@/components/page-placeholder";
-import { findNavItem } from "@/lib/nav";
+import { JobImport, JobList } from "@/components/jobs/job-library";
 
-const item = findNavItem("/oportunidades");
+export const metadata: Metadata = { title: "Oportunidades" };
 
-export const metadata: Metadata = { title: item.label };
-
-export default function Page() {
-  return <PagePlaceholder item={item} />;
+export default function OpportunitiesPage() {
+  return (
+    <div className="flex max-w-4xl flex-col gap-6">
+      <header>
+        <h1 className="font-display text-3xl font-semibold">Oportunidades</h1>
+        <p className="mt-2 text-sm text-muted-foreground">
+          Vagas que você trouxe para analisar. Em breve, cada uma terá uma nota
+          de aderência ao seu currículo.
+        </p>
+      </header>
+      <JobImport />
+      <JobList />
+    </div>
+  );
 }

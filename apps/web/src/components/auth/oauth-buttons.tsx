@@ -19,7 +19,8 @@ export const OAUTH_ERRORS: Record<string, string> = {
   sessao_expirada: "A tentativa de login expirou. Tente de novo.",
   email_nao_verificado:
     "Seu e-mail nessa conta não está verificado pelo provedor. Verifique-o lá ou use e-mail e senha.",
-  falha_provedor: "Não conseguimos falar com o provedor agora. Tente novamente em instantes.",
+  falha_provedor:
+    "Não conseguimos falar com o provedor agora. Tente novamente em instantes.",
   provedor_indisponivel: "Esse tipo de login não está disponível.",
 };
 
@@ -48,7 +49,11 @@ export function OAuthButtons({ next = "/" }: { next?: string }) {
   return (
     <div className="flex flex-col gap-2">
       {providers.map((p) => (
-        <a key={p} href={oauthUrl(p, next)} className={buttonVariants({ variant: "outline" })}>
+        <a
+          key={p}
+          href={oauthUrl(p, next)}
+          className={buttonVariants({ variant: "outline" })}
+        >
           {LABELS[p]}
         </a>
       ))}

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 
+import { AIModeNotice } from "@/components/ai-mode-notice";
 import { Button } from "@/components/ui/button";
 import { Field, FormAlert } from "@/components/ui/form";
 import { api, ApiError } from "@/lib/api";
@@ -11,32 +12,6 @@ import type { AIStatus, ConsentState, Resume } from "@/lib/auth-types";
 import { STATUS_LABELS } from "@/lib/resumes";
 
 const DATE = new Intl.DateTimeFormat("pt-BR", { dateStyle: "short" });
-
-export function AIModeNotice({ status }: { status: AIStatus | null }) {
-  if (!status) return null;
-  if (!status.configured) {
-    return (
-      <FormAlert kind="error">
-        A IA não está configurada neste ambiente. O envio funciona, mas a
-        leitura automática vai falhar até alguém configurar o provedor (veja o
-        README).
-      </FormAlert>
-    );
-  }
-  if (status.simulated) {
-    return (
-      <p
-        role="note"
-        className="rounded-lg bg-warning p-3 text-sm text-warning-foreground"
-      >
-        Modo de demonstração: a leitura usa uma <strong>IA simulada</strong>,
-        gratuita e bem mais simples que a real. Serve para conhecer o fluxo;
-        para usar com o seu CV de verdade, configure o provedor de IA.
-      </p>
-    );
-  }
-  return null;
-}
 
 export function ResumeLibrary() {
   const router = useRouter();

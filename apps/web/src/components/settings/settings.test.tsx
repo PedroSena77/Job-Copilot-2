@@ -22,7 +22,14 @@ function json(status: number, body: unknown): Response {
   return new Response(JSON.stringify(body), { status });
 }
 
-const PURPOSES = ["terms", "ai_processing", "job_discovery", "email_alerts", "email_notifications", "model_training"];
+const PURPOSES = [
+  "terms",
+  "ai_processing",
+  "job_discovery",
+  "email_alerts",
+  "email_notifications",
+  "model_training",
+];
 const STATE = {
   policy_version: "2026-12-v1",
   onboarding_complete: false,
@@ -80,7 +87,9 @@ describe("ConsentList (boas-vindas)", () => {
   it("exige o aceite dos termos e envia só as escolhas", async () => {
     const fetchMock = vi.fn((url: string, init?: RequestInit) =>
       Promise.resolve(
-        init?.method === "PUT" ? json(200, { ...STATE, onboarding_complete: true }) : json(200, STATE),
+        init?.method === "PUT"
+          ? json(200, { ...STATE, onboarding_complete: true })
+          : json(200, STATE),
       ),
     );
     vi.stubGlobal("fetch", fetchMock);
@@ -90,18 +99,30 @@ describe("ConsentList (boas-vindas)", () => {
 
     await user.click(await screen.findByRole("button", { name: "Continuar" }));
     expect(screen.getByText(/aceite os termos/)).toBeInTheDocument();
-    expect(fetchMock.mock.calls.some(([, init]) => init?.method === "PUT")).toBe(false);
+    expect(
+      fetchMock.mock.calls.some(([, init]) => init?.method === "PUT"),
+    ).toBe(false);
 
-    await user.click(screen.getByRole("checkbox", { name: /Aceito os termos/ }));
-    await user.click(screen.getByRole("checkbox", { name: /Processar meus currículos/ }));
+    await user.click(
+      screen.getByRole("checkbox", { name: /Aceito os termos/ }),
+    );
+    await user.click(
+      screen.getByRole("checkbox", { name: /Processar meus currículos/ }),
+    );
     await user.click(screen.getByRole("button", { name: "Continuar" }));
 
     await vi.waitFor(() => expect(onSaved).toHaveBeenCalled());
     const put = fetchMock.mock.calls.find(([, init]) => init?.method === "PUT");
-    const body = JSON.parse(String(put?.[1]?.body)) as { items: { purpose: string; granted: boolean }[] };
+    const body = JSON.parse(String(put?.[1]?.body)) as {
+      items: { purpose: string; granted: boolean }[];
+    };
     expect(body.items.find((i) => i.purpose === "terms")?.granted).toBe(true);
-    expect(body.items.find((i) => i.purpose === "ai_processing")?.granted).toBe(true);
-    expect(body.items.find((i) => i.purpose === "model_training")?.granted).toBe(false);
+    expect(body.items.find((i) => i.purpose === "ai_processing")?.granted).toBe(
+      true,
+    );
+    expect(
+      body.items.find((i) => i.purpose === "model_training")?.granted,
+    ).toBe(false);
   });
 });
 
@@ -113,12 +134,19 @@ describe("OnboardingGate", () => {
         <p>painel</p>
       </OnboardingGate>,
     );
-    await vi.waitFor(() => expect(replace).toHaveBeenCalledWith("/boas-vindas"));
+    await vi.waitFor(() =>
+      expect(replace).toHaveBeenCalledWith("/boas-vindas"),
+    );
     expect(screen.queryByText("painel")).not.toBeInTheDocument();
   });
 
   it("libera o app depois do aceite", async () => {
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(json(200, { ...STATE, onboarding_complete: true })));
+    vi.stubGlobal(
+      "fetch",
+      vi
+        .fn()
+        .mockResolvedValue(json(200, { ...STATE, onboarding_complete: true })),
+    );
     render(
       <OnboardingGate>
         <p>painel</p>
@@ -148,13 +176,24 @@ describe("Excluir conta", () => {
       </AuthProvider>,
     );
 
-    await user.click(await screen.findByRole("button", { name: "Quero excluir minha conta" }));
+    await user.click(
+      await screen.findByRole("button", { name: "Quero excluir minha conta" }),
+    );
     await user.type(screen.getByLabelText("Sua senha"), "senha-forte-123");
-    await user.type(screen.getByLabelText("Digite EXCLUIR para confirmar"), "EXCLUIR");
-    await user.click(screen.getByRole("button", { name: "Excluir definitivamente" }));
+    await user.type(
+      screen.getByLabelText("Digite EXCLUIR para confirmar"),
+      "EXCLUIR",
+    );
+    await user.click(
+      screen.getByRole("button", { name: "Excluir definitivamente" }),
+    );
 
-    await vi.waitFor(() => expect(replace).toHaveBeenCalledWith("/login?motivo=conta-excluida"));
-    const del = fetchMock.mock.calls.find(([, init]) => init?.method === "DELETE");
+    await vi.waitFor(() =>
+      expect(replace).toHaveBeenCalledWith("/login?motivo=conta-excluida"),
+    );
+    const del = fetchMock.mock.calls.find(
+      ([, init]) => init?.method === "DELETE",
+    );
     expect(JSON.parse(String(del?.[1]?.body))).toEqual({
       confirmation: "EXCLUIR",
       password: "senha-forte-123",

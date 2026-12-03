@@ -24,7 +24,9 @@ export default function WelcomePage() {
       <header>
         <p className="text-sm text-muted-foreground">Passo {step} de 2</p>
         <h1 className="font-display text-3xl font-semibold">
-          {step === 1 ? `Boas-vindas${user?.full_name ? `, ${user.full_name}` : ""}!` : "Seu perfil profissional"}
+          {step === 1
+            ? `Boas-vindas${user?.full_name ? `, ${user.full_name}` : ""}!`
+            : "Seu perfil profissional"}
         </h1>
         <p className="mt-2 text-sm text-muted-foreground">
           {step === 1
@@ -46,7 +48,12 @@ export default function WelcomePage() {
         ) : (
           <div className="flex flex-col gap-4">
             <ProfileForm submitLabel="Salvar e começar" onSaved={finish} />
-            <Button type="button" variant="ghost" className="self-start" onClick={finish}>
+            <Button
+              type="button"
+              variant="ghost"
+              className="self-start"
+              onClick={finish}
+            >
               Pular por enquanto
             </Button>
           </div>

@@ -12,7 +12,10 @@ vi.mock("next/navigation", () => ({
 }));
 
 beforeEach(() => {
-  vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("{}", { status: 401 })));
+  vi.stubGlobal(
+    "fetch",
+    vi.fn().mockResolvedValue(new Response("{}", { status: 401 })),
+  );
 });
 
 afterEach(() => {
@@ -30,7 +33,9 @@ describe("AppSidebar", () => {
     );
     const nav = screen.getByRole("navigation", { name: "Principal" });
     const links = within(nav).getAllByRole("link");
-    expect(links.map((l) => l.textContent)).toEqual(NAV_ITEMS.map((i) => i.label));
+    expect(links.map((l) => l.textContent)).toEqual(
+      NAV_ITEMS.map((i) => i.label),
+    );
   });
 
   it("marca a página atual com aria-current", () => {
@@ -45,6 +50,8 @@ describe("AppSidebar", () => {
       "aria-current",
       "page",
     );
-    expect(screen.getByRole("link", { name: "Descobertas" })).not.toHaveAttribute("aria-current");
+    expect(
+      screen.getByRole("link", { name: "Descobertas" }),
+    ).not.toHaveAttribute("aria-current");
   });
 });

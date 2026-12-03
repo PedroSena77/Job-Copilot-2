@@ -1,6 +1,14 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from "react";
 
 import { api, ApiError } from "@/lib/api";
 import type { MessageOut, User } from "@/lib/auth-types";
@@ -31,7 +39,10 @@ async function fetchSession(): Promise<AuthState> {
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [state, setState] = useState<AuthState>({ status: "loading", user: null });
+  const [state, setState] = useState<AuthState>({
+    status: "loading",
+    user: null,
+  });
 
   const reload = useCallback(async () => {
     setState(await fetchSession());
@@ -53,7 +64,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       reload,
       setUser: (user) => setState({ status: "authenticated", user }),
       logout: async (redirectTo?: string) => {
-        await api<MessageOut>("/api/v1/auth/logout", { method: "POST" }).catch(() => undefined);
+        await api<MessageOut>("/api/v1/auth/logout", { method: "POST" }).catch(
+          () => undefined,
+        );
         setState({ status: "unauthenticated", user: null, redirectTo });
       },
     }),

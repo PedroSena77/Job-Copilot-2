@@ -45,12 +45,20 @@ export function AppSidebar() {
       </nav>
       <div className="flex flex-col gap-2 pt-4 md:mt-auto">
         {user && (
-          <p className="truncate px-3 text-xs text-muted-foreground" title={user.email}>
+          <p
+            className="truncate px-3 text-xs text-muted-foreground"
+            title={user.email}
+          >
             {user.full_name ?? user.email}
           </p>
         )}
         <ThemeToggle />
-        <Button type="button" variant="ghost" className="w-full justify-start" onClick={onLogout}>
+        <Button
+          type="button"
+          variant="ghost"
+          className="w-full justify-start"
+          onClick={onLogout}
+        >
           <LogOut aria-hidden="true" />
           Sair
         </Button>

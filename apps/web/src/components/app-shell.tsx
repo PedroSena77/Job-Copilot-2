@@ -19,7 +19,9 @@ export const PUBLIC_ROUTES = [
 ];
 
 export function isPublicRoute(pathname: string): boolean {
-  return PUBLIC_ROUTES.some((r) => pathname === r || pathname.startsWith(`${r}/`));
+  return PUBLIC_ROUTES.some(
+    (r) => pathname === r || pathname.startsWith(`${r}/`),
+  );
 }
 
 /** Demais telas: só para quem está logado, com menu lateral. */

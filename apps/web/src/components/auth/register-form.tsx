@@ -11,8 +11,12 @@ import type { MessageOut } from "@/lib/auth-types";
 
 export const MIN_PASSWORD = 10;
 
-export function validatePassword(password: string, confirm: string): string | null {
-  if (password.length < MIN_PASSWORD) return `Use pelo menos ${MIN_PASSWORD} caracteres.`;
+export function validatePassword(
+  password: string,
+  confirm: string,
+): string | null {
+  if (password.length < MIN_PASSWORD)
+    return `Use pelo menos ${MIN_PASSWORD} caracteres.`;
   if (password !== confirm) return "As senhas não são iguais.";
   return null;
 }
@@ -36,11 +40,19 @@ export function RegisterForm() {
       const fullName = String(form.get("full_name")).trim();
       const res = await api<MessageOut>("/api/v1/auth/register", {
         method: "POST",
-        body: { email: String(form.get("email")), password, full_name: fullName || null },
+        body: {
+          email: String(form.get("email")),
+          password,
+          full_name: fullName || null,
+        },
       });
       setDone(res.message);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Não foi possível criar a conta.");
+      setError(
+        err instanceof ApiError
+          ? err.message
+          : "Não foi possível criar a conta.",
+      );
     } finally {
       setSubmitting(false);
     }
@@ -49,7 +61,9 @@ export function RegisterForm() {
   if (done) {
     return (
       <div className="flex flex-col gap-4">
-        <h1 className="font-display text-2xl font-semibold">Confira seu e-mail</h1>
+        <h1 className="font-display text-2xl font-semibold">
+          Confira seu e-mail
+        </h1>
         <FormAlert kind="success">{done}</FormAlert>
         <Link href="/login" className="text-sm">
           Ir para o login
@@ -63,8 +77,20 @@ export function RegisterForm() {
       <h1 className="font-display text-2xl font-semibold">Criar conta</h1>
       {error && <FormAlert kind="error">{error}</FormAlert>}
       <OAuthButtons />
-      <Field id="full_name" name="full_name" label="Nome (opcional)" autoComplete="name" />
-      <Field id="email" name="email" type="email" label="E-mail" autoComplete="email" required />
+      <Field
+        id="full_name"
+        name="full_name"
+        label="Nome (opcional)"
+        autoComplete="name"
+      />
+      <Field
+        id="email"
+        name="email"
+        type="email"
+        label="E-mail"
+        autoComplete="email"
+        required
+      />
       <Field
         id="password"
         name="password"

@@ -17,10 +17,14 @@ export function VerifyEmailBanner() {
   async function resend() {
     setSending(true);
     try {
-      const res = await api<MessageOut>("/api/v1/auth/resend-verification", { method: "POST" });
+      const res = await api<MessageOut>("/api/v1/auth/resend-verification", {
+        method: "POST",
+      });
       setMessage(res.message);
     } catch (err) {
-      setMessage(err instanceof ApiError ? err.message : "Não foi possível reenviar.");
+      setMessage(
+        err instanceof ApiError ? err.message : "Não foi possível reenviar.",
+      );
     } finally {
       setSending(false);
     }
@@ -33,12 +37,18 @@ export function VerifyEmailBanner() {
       className="mb-6 flex flex-wrap items-center gap-3 rounded-xl border border-warning bg-warning p-4 text-sm text-warning-foreground"
     >
       <p className="flex-1">
-        Confirme seu e-mail para ativar todos os recursos. Enviamos um link para <strong>{user.email}</strong>.
+        Confirme seu e-mail para ativar todos os recursos. Enviamos um link para{" "}
+        <strong>{user.email}</strong>.
       </p>
       {message ? (
         <p role="status">{message}</p>
       ) : (
-        <Button type="button" variant="outline" onClick={resend} disabled={sending}>
+        <Button
+          type="button"
+          variant="outline"
+          onClick={resend}
+          disabled={sending}
+        >
           {sending ? "Enviando…" : "Reenviar link"}
         </Button>
       )}

@@ -27,17 +27,18 @@ describe("ThemeToggle", () => {
 
     await user.click(button);
 
-    expect(await screen.findByRole("button", { name: "Modo claro" })).toHaveAttribute(
-      "aria-pressed",
-      "true",
-    );
+    expect(
+      await screen.findByRole("button", { name: "Modo claro" }),
+    ).toHaveAttribute("aria-pressed", "true");
     expect(document.documentElement).toHaveClass("dark");
   });
 
   it("salva a preferência no navegador", async () => {
     const user = userEvent.setup();
     renderToggle();
-    await user.click(await screen.findByRole("button", { name: "Modo escuro" }));
+    await user.click(
+      await screen.findByRole("button", { name: "Modo escuro" }),
+    );
     expect(localStorage.getItem("jc-theme")).toBe("dark");
   });
 });

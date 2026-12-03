@@ -15,9 +15,18 @@ export const WORK_MODE_LABELS: Record<WorkMode, string> = {
   onsite: "Presencial",
 };
 
-export const LANGUAGE_LEVELS = ["Básico", "Intermediário", "Avançado", "Fluente", "Nativo"];
+export const LANGUAGE_LEVELS = [
+  "Básico",
+  "Intermediário",
+  "Avançado",
+  "Fluente",
+  "Nativo",
+];
 
-export const CONSENT_TEXTS: Record<ConsentPurpose, { title: string; description: string }> = {
+export const CONSENT_TEXTS: Record<
+  ConsentPurpose,
+  { title: string; description: string }
+> = {
   terms: {
     title: "Aceito os termos de uso e a política de privacidade",
     description: "Necessário para usar o Job Copilot.",
@@ -29,7 +38,8 @@ export const CONSENT_TEXTS: Record<ConsentPurpose, { title: string; description:
   },
   job_discovery: {
     title: "Buscar vagas para mim automaticamente",
-    description: "Usa suas buscas salvas e seu perfil para consultar fontes públicas de vagas.",
+    description:
+      "Usa suas buscas salvas e seu perfil para consultar fontes públicas de vagas.",
   },
   email_alerts: {
     title: "Ler os alertas de vagas que eu encaminhar",
@@ -42,11 +52,19 @@ export const CONSENT_TEXTS: Record<ConsentPurpose, { title: string; description:
   },
   model_training: {
     title: "Permitir o uso dos meus dados para melhorar modelos de IA",
-    description: "Desligado por padrão. Sem esta autorização, seus dados nunca são usados para treinar modelos.",
+    description:
+      "Desligado por padrão. Sem esta autorização, seus dados nunca são usados para treinar modelos.",
   },
 };
 
 /** "a, b , c" → ["a", "b", "c"] (sem vazios e sem repetidos) */
 export function splitList(text: string): string[] {
-  return [...new Set(text.split(/[,\n]/).map((s) => s.trim()).filter(Boolean))];
+  return [
+    ...new Set(
+      text
+        .split(/[,\n]/)
+        .map((s) => s.trim())
+        .filter(Boolean),
+    ),
+  ];
 }

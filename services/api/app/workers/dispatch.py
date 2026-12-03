@@ -15,3 +15,13 @@ def get_resume_dispatcher() -> Dispatch:
         extract_resume.delay(str(resume_id))
 
     return dispatch
+
+
+@lru_cache
+def get_job_dispatcher() -> Dispatch:
+    def dispatch(job_id: uuid.UUID) -> None:
+        from app.workers.tasks import extract_job
+
+        extract_job.delay(str(job_id))
+
+    return dispatch

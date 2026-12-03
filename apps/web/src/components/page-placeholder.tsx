@@ -2,7 +2,13 @@ import type { ReactNode } from "react";
 
 import type { NavItem } from "@/lib/nav";
 
-export function PagePlaceholder({ item, children }: { item: NavItem; children?: ReactNode }) {
+export function PagePlaceholder({
+  item,
+  children,
+}: {
+  item: NavItem;
+  children?: ReactNode;
+}) {
   return (
     <div className="flex max-w-4xl flex-col gap-6">
       <header>
@@ -11,7 +17,8 @@ export function PagePlaceholder({ item, children }: { item: NavItem; children?: 
       </header>
       <section className="rounded-xl border bg-card p-6">
         <p className="text-sm">
-          Esta tela ganha conteúdo na <strong>fase {item.phase}</strong> do roteiro.
+          Esta tela ganha conteúdo na <strong>fase {item.phase}</strong> do
+          roteiro.
         </p>
       </section>
       {children}

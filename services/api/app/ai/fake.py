@@ -1,4 +1,4 @@
-"""IA simulada: lê o CV por regras simples (títulos de seção, datas, marcadores).
+"""IA simulada: lê CVs e vagas por regras simples (títulos de seção, datas, marcadores).
 
 Serve para desenvolver e demonstrar o fluxo sem custo. O resultado é bem mais pobre que
 o de um modelo real, e a interface avisa quando ela está em uso.
@@ -138,8 +138,14 @@ class FakeProvider:
 
     def complete(self, system: str, prompt: str, *, max_tokens: int) -> Completion:
         start = time.perf_counter()
-        match = re.search(r"<resume>\s*(.*?)\s*</resume>", prompt, re.DOTALL)
-        payload = extract(match.group(1)) if match else {}
+        vacancy = re.search(r"<vacancy>\s*(.*?)\s*</vacancy>", prompt, re.DOTALL)
+        resume = re.search(r"<resume>\s*(.*?)\s*</resume>", prompt, re.DOTALL)
+        if vacancy:
+            from app.ai.fake_job import extract_job
+
+            payload = extract_job(vacancy.group(1))
+        else:
+            payload = extract(resume.group(1)) if resume else {}
         text = json.dumps(payload, ensure_ascii=False)
         return Completion(
             text=text,

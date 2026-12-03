@@ -11,19 +11,22 @@ export const NAV_ITEMS: readonly NavItem[] = [
     href: "/",
     label: "Descobertas",
     phase: "8",
-    description: "Vagas novas das suas buscas salvas, do catálogo de empresas e dos alertas por e-mail.",
+    description:
+      "Vagas novas das suas buscas salvas, do catálogo de empresas e dos alertas por e-mail.",
   },
   {
     href: "/oportunidades",
     label: "Oportunidades",
     phase: "5–6",
-    description: "Vagas importadas, com score de aderência explicável e lacunas.",
+    description:
+      "Vagas importadas, com score de aderência explicável e lacunas.",
   },
   {
     href: "/curriculos",
     label: "Currículos",
     phase: "4 e 7",
-    description: "CV base verificado e versões direcionadas, com revisão e compatibilidade com ATS.",
+    description:
+      "CV base verificado e versões direcionadas, com revisão e compatibilidade com ATS.",
   },
   {
     href: "/candidaturas",
@@ -47,7 +50,8 @@ export const NAV_ITEMS: readonly NavItem[] = [
     href: "/configuracoes",
     label: "Configurações",
     phase: "3",
-    description: "Conta, consentimentos, privacidade, exportação e exclusão de dados.",
+    description:
+      "Conta, consentimentos, privacidade, exportação e exclusão de dados.",
   },
 ];
 

@@ -1,13 +1,26 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 
-import { AccountSection, DataSection } from "@/components/settings/account-sections";
+import {
+  AccountSection,
+  DataSection,
+} from "@/components/settings/account-sections";
 import { ConsentList } from "@/components/settings/consent-list";
 import { ProfileForm } from "@/components/settings/profile-form";
 
 export const metadata: Metadata = { title: "Configurações" };
 
-function Section({ id, title, description, children }: { id: string; title: string; description: string; children: ReactNode }) {
+function Section({
+  id,
+  title,
+  description,
+  children,
+}: {
+  id: string;
+  title: string;
+  description: string;
+  children: ReactNode;
+}) {
   return (
     <section aria-labelledby={id} className="rounded-xl border bg-card p-6">
       <h2 id={id} className="text-lg font-semibold">
@@ -24,9 +37,15 @@ export default function SettingsPage() {
     <div className="flex max-w-3xl flex-col gap-6">
       <header>
         <h1 className="font-display text-3xl font-semibold">Configurações</h1>
-        <p className="mt-2 text-sm text-muted-foreground">Sua conta, seu perfil profissional e o controle dos seus dados.</p>
+        <p className="mt-2 text-sm text-muted-foreground">
+          Sua conta, seu perfil profissional e o controle dos seus dados.
+        </p>
       </header>
-      <Section id="conta" title="Conta" description="Como você aparece no app e as formas de entrar.">
+      <Section
+        id="conta"
+        title="Conta"
+        description="Como você aparece no app e as formas de entrar."
+      >
         <AccountSection />
       </Section>
       <Section
@@ -43,7 +62,11 @@ export default function SettingsPage() {
       >
         <ConsentList mode="settings" />
       </Section>
-      <Section id="dados" title="Seus dados" description="Baixe uma cópia ou apague tudo.">
+      <Section
+        id="dados"
+        title="Seus dados"
+        description="Baixe uma cópia ou apague tudo."
+      >
         <DataSection />
       </Section>
     </div>

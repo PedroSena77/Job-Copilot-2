@@ -1,9 +1,10 @@
 from fastapi import APIRouter
 
-from app.api.v1 import auth, me, privacy, resumes
+from app.api.v1 import auth, jobs, me, privacy, resumes
 
 router = APIRouter(prefix="/api/v1")
 router.include_router(auth.router)
 router.include_router(me.router)
 router.include_router(privacy.router)
 router.include_router(resumes.router)
+router.include_router(jobs.router)

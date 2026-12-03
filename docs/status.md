@@ -24,7 +24,13 @@ Atualizado em 2026-12-03. Leia junto com `CLAUDE.md` e `docs/decisions.md`.
   `/api/v1/resume-items`, `/api/v1/ai/status`. Front: `/curriculos` e `/curriculos/[id]`
   (revisão item por item). 89 testes da API, 33 do front, fluxo validado no navegador com a IA
   simulada. Para IA real: preencher `LLM_*` no `.env` (ver README).
-- Próxima: fase 5 (importar vagas por texto, arquivo e link).
+- Fase 5 (vagas manuais): `app/services/fetch.py` (leitura segura de um link: SSRF, domínios
+  bloqueados, robots.txt, APIs de Greenhouse/Lever, schema.org JobPosting), `app/services/jobs.py`,
+  IA simulada para vagas em `app/ai/fake_job.py`, tarefa `jobs.extract`, rotas `/api/v1/jobs*` e
+  `/api/v1/job-requirements/*`. Front: `/oportunidades` (colar texto, colar link, enviar arquivo) e
+  `/oportunidades/[id]` (requisitos com trecho da vaga, palavras-chave de ATS, edição).
+  143 testes da API, 40 do front, fluxo validado no navegador (11 passos).
+- Próxima: fase 6 (análise de aderência: classificação, `scoring.py`, tela de análise).
 - Repositório oficial: https://github.com/PedroSena77/Job-Copilot-2 (envio manual pelo navegador).
 
 ## Verificado na fase 1

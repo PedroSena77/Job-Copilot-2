@@ -49,6 +49,7 @@ ignore = ["S101"]
 "alembic/versions/**" = ["E501"]
 # Lê textos em português com travessões e marcadores tipográficos.
 "app/ai/fake.py" = ["RUF001"]
+"app/ai/fake_job.py" = ["RUF001"]
 
 [tool.mypy]
 python_version = "3.12"

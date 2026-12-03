@@ -5,7 +5,10 @@ import { vi } from "vitest";
 import { AuthGuard } from "@/components/auth-guard";
 import { AuthProvider } from "@/components/auth-provider";
 import { LoginForm, safeNext } from "@/components/auth/login-form";
-import { RegisterForm, validatePassword } from "@/components/auth/register-form";
+import {
+  RegisterForm,
+  validatePassword,
+} from "@/components/auth/register-form";
 
 const replace = vi.fn();
 let search = new URLSearchParams();
@@ -21,7 +24,10 @@ function json(status: number, body: unknown): Response {
 }
 
 /** fetch falso que responde por endereço; listas são consumidas em ordem. */
-function routes(map: Record<string, Response | Response[]>, fallback = json(401, {})) {
+function routes(
+  map: Record<string, Response | Response[]>,
+  fallback = json(401, {}),
+) {
   return vi.fn((url: string) => {
     const key = Object.keys(map).find((k) => url.endsWith(k));
     const entry = key ? map[key] : undefined;
@@ -51,7 +57,9 @@ afterEach(() => {
 describe("regras de senha e redirecionamento", () => {
   it("exige 10 caracteres e confirmação igual", () => {
     expect(validatePassword("curta", "curta")).toMatch(/10 caracteres/);
-    expect(validatePassword("senha-forte-1", "senha-forte-2")).toMatch(/não são iguais/);
+    expect(validatePassword("senha-forte-1", "senha-forte-2")).toMatch(
+      /não são iguais/,
+    );
     expect(validatePassword("senha-forte-1", "senha-forte-1")).toBeNull();
   });
 
@@ -84,13 +92,19 @@ describe("LoginForm", () => {
     await user.type(screen.getByLabelText("Senha"), "senha-forte-123");
     await user.click(screen.getByRole("button", { name: "Entrar" }));
 
-    await vi.waitFor(() => expect(replace).toHaveBeenCalledWith("/candidaturas"));
+    await vi.waitFor(() =>
+      expect(replace).toHaveBeenCalledWith("/candidaturas"),
+    );
   });
 
   it("mostra a mensagem de erro da API", async () => {
     vi.stubGlobal(
       "fetch",
-      routes({ "/api/v1/auth/login": json(401, { detail: "E-mail ou senha incorretos." }) }),
+      routes({
+        "/api/v1/auth/login": json(401, {
+          detail: "E-mail ou senha incorretos.",
+        }),
+      }),
     );
     const user = userEvent.setup();
     render(
@@ -102,7 +116,9 @@ describe("LoginForm", () => {
     await user.type(screen.getByLabelText("Senha"), "errada");
     await user.click(screen.getByRole("button", { name: "Entrar" }));
 
-    expect(await screen.findByRole("alert")).toHaveTextContent("E-mail ou senha incorretos.");
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "E-mail ou senha incorretos.",
+    );
     expect(replace).not.toHaveBeenCalled();
   });
 });
@@ -110,7 +126,9 @@ describe("LoginForm", () => {
 describe("RegisterForm", () => {
   it("valida a senha antes de chamar a API e confirma o envio do e-mail", async () => {
     const fetchMock = routes({
-      "/api/v1/auth/register": json(202, { message: "Enviamos um e-mail para você." }),
+      "/api/v1/auth/register": json(202, {
+        message: "Enviamos um e-mail para você.",
+      }),
       "/oauth/providers": json(200, { providers: [] }),
     });
     vi.stubGlobal("fetch", fetchMock);
@@ -121,8 +139,12 @@ describe("RegisterForm", () => {
     await user.type(screen.getByLabelText("Senha"), "curta");
     await user.type(screen.getByLabelText("Repita a senha"), "curta");
     await user.click(screen.getByRole("button", { name: "Criar conta" }));
-    expect(screen.getByText("Use pelo menos 10 caracteres.")).toBeInTheDocument();
-    expect(fetchMock.mock.calls.some(([url]) => url.endsWith("/register"))).toBe(false);
+    expect(
+      screen.getByText("Use pelo menos 10 caracteres."),
+    ).toBeInTheDocument();
+    expect(
+      fetchMock.mock.calls.some(([url]) => url.endsWith("/register")),
+    ).toBe(false);
 
     await user.clear(screen.getByLabelText("Senha"));
     await user.clear(screen.getByLabelText("Repita a senha"));
@@ -130,7 +152,9 @@ describe("RegisterForm", () => {
     await user.type(screen.getByLabelText("Repita a senha"), "senha-forte-123");
     await user.click(screen.getByRole("button", { name: "Criar conta" }));
 
-    expect(await screen.findByRole("status")).toHaveTextContent("Enviamos um e-mail para você.");
+    expect(await screen.findByRole("status")).toHaveTextContent(
+      "Enviamos um e-mail para você.",
+    );
   });
 });
 
@@ -144,7 +168,9 @@ describe("AuthGuard", () => {
         </AuthGuard>
       </AuthProvider>,
     );
-    await vi.waitFor(() => expect(replace).toHaveBeenCalledWith("/login?next=%2Fcandidaturas"));
+    await vi.waitFor(() =>
+      expect(replace).toHaveBeenCalledWith("/login?next=%2Fcandidaturas"),
+    );
     expect(screen.queryByText("conteúdo privado")).not.toBeInTheDocument();
   });
 
@@ -179,7 +205,9 @@ describe("Login com Google e GitHub", () => {
       "fetch",
       vi.fn((url: string) =>
         Promise.resolve(
-          url.endsWith("/oauth/providers") ? json(200, { providers: ["google"] }) : json(401, {}),
+          url.endsWith("/oauth/providers")
+            ? json(200, { providers: ["google"] })
+            : json(401, {}),
         ),
       ),
     );
@@ -188,12 +216,18 @@ describe("Login com Google e GitHub", () => {
         <LoginForm />
       </AuthProvider>,
     );
-    const google = await screen.findByRole("link", { name: "Continuar com Google" });
+    const google = await screen.findByRole("link", {
+      name: "Continuar com Google",
+    });
     expect(google).toHaveAttribute(
       "href",
-      expect.stringContaining("/api/v1/auth/oauth/google/authorize?next=%2Ffontes"),
+      expect.stringContaining(
+        "/api/v1/auth/oauth/google/authorize?next=%2Ffontes",
+      ),
     );
-    expect(screen.queryByRole("link", { name: "Continuar com GitHub" })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("link", { name: "Continuar com GitHub" }),
+    ).not.toBeInTheDocument();
   });
 
   it("explica o erro devolvido pelo login social", async () => {
@@ -204,6 +238,8 @@ describe("Login com Google e GitHub", () => {
         <LoginForm />
       </AuthProvider>,
     );
-    expect(await screen.findByText(/não está verificado pelo provedor/)).toBeInTheDocument();
+    expect(
+      await screen.findByText(/não está verificado pelo provedor/),
+    ).toBeInTheDocument();
   });
 });
