@@ -2,16 +2,30 @@ import { render, screen, within } from "@testing-library/react";
 import { vi } from "vitest";
 
 import { AppSidebar } from "@/components/app-sidebar";
+import { AuthProvider } from "@/components/auth-provider";
 import { ThemeProvider } from "@/components/theme-provider";
 import { NAV_ITEMS } from "@/lib/nav";
 
-vi.mock("next/navigation", () => ({ usePathname: () => "/candidaturas" }));
+vi.mock("next/navigation", () => ({
+  usePathname: () => "/candidaturas",
+  useRouter: () => ({ replace: vi.fn() }),
+}));
+
+beforeEach(() => {
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("{}", { status: 401 })));
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
 
 describe("AppSidebar", () => {
   it("lista todas as telas do produto", () => {
     render(
       <ThemeProvider>
-        <AppSidebar />
+        <AuthProvider>
+          <AppSidebar />
+        </AuthProvider>
       </ThemeProvider>,
     );
     const nav = screen.getByRole("navigation", { name: "Principal" });
@@ -22,7 +36,9 @@ describe("AppSidebar", () => {
   it("marca a página atual com aria-current", () => {
     render(
       <ThemeProvider>
-        <AppSidebar />
+        <AuthProvider>
+          <AppSidebar />
+        </AuthProvider>
       </ThemeProvider>,
     );
     expect(screen.getByRole("link", { name: "Candidaturas" })).toHaveAttribute(

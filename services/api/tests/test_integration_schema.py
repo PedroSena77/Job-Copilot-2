@@ -22,6 +22,7 @@ from app.models import (
     AlertInbox,
     Application,
     ApplicationEvent,
+    AuthSession,
     BoardJob,
     CompanyBoard,
     CompanyFollow,
@@ -29,6 +30,7 @@ from app.models import (
     Consent,
     CoverLetter,
     DiscoveredJob,
+    EmailToken,
     Export,
     InboundAlertMessage,
     Job,
@@ -101,6 +103,13 @@ def _full_graph(db: Session) -> tuple[User, ResumeItem, CompanyBoard]:
             Consent(user_id=user.id, purpose="ai_processing", policy_version="v1", granted=True),
             Profile(user_id=user.id, seniority="mid", work_modes=["remote"]),
             Notification(user_id=user.id, type="follow_up_due", channel="in_app"),
+            AuthSession(user_id=user.id, refresh_token_hash="r" * 64, expires_at=func.now()),
+            EmailToken(
+                user_id=user.id,
+                purpose="verify_email",
+                token_hash="t" * 64,
+                expires_at=func.now(),
+            ),
         ]
     )
     resume = Resume(user_id=user.id, title="CV base", status="ready", is_base=True)

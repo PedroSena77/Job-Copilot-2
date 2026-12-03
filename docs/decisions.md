@@ -33,6 +33,10 @@ Status: aceitas em 2026-11-30. Revisar antes de mudar; registrar nova entrada ao
 | 27 | Colunas de embedding (`vector`) criadas sem dimensão fixa; dimensão e índice vetorial definidos na fase 8, junto com a escolha do modelo de embeddings | Evita migração destrutiva se o modelo mudar; nenhuma consulta vetorial antes da fase 8 |
 | 28 | Ligações de rastreabilidade (`tailored_change_sources`, `match_assessment_sources` → `resume_items`) com `NO ACTION DEFERRABLE INITIALLY DEFERRED` | Impede apagar um item do CV que sustenta uma frase gerada, mas permite a exclusão da conta inteira em cascata (checagem no fim da transação) |
 | 29 | Enums como `StrEnum` em `app/models/enums.py`, usados tanto nas CHECK constraints quanto nos schemas | Uma fonte de verdade para valores permitidos |
+| 30 | Sessão: access token JWT (15 min) + refresh token opaco (30 dias, só o hash no banco, trocado a cada uso, reuso derruba todas as sessões), em cookies httpOnly `SameSite=Lax`; CSRF por double-submit (`jc_csrf` + header `X-CSRF-Token`) | Tokens fora do alcance de JavaScript; roubo de refresh detectável |
+| 31 | Login permitido antes de confirmar o e-mail, com aviso fixo no app; recursos que enviam e-mail ou usam IA podem exigir e-mail confirmado nas próximas fases | Não trava o primeiro uso |
+| 32 | Respostas que não revelam contas existentes (cadastro, login, esqueci a senha) e limite de tentativas de login por e-mail (5/15 min) e por IP (20/15 min) no Redis | Evita enumeração de usuários e força bruta |
+| 33 | E-mail local via Mailpit (`axllent/mailpit`, caixa em http://localhost:8025); provedor de produção escolhido na publicação | Testar e-mails sem enviar nada de verdade |
 
 ## Itens em aberto (não bloqueiam a fase 1)
 - Confirmar cobertura do Brasil e cota da chave gratuita do Adzuna e do Jooble.

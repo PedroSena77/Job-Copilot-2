@@ -7,7 +7,10 @@ Atualizado em 2026-12-02. Leia junto com `CLAUDE.md` e `docs/decisions.md`.
 - Fase 1 (fundação): concluída e validada no CI (Docker Compose incluso).
 - Fase 2 (banco): 29 tabelas em `app/models/`, migração `0001_esquema_inicial`, schemas em
   `app/schemas/`, sessão em `app/db/session.py`. 32 testes da API (inclui Postgres real).
-- Próxima: fase 3 (autenticação, consentimentos, perfil, exclusão/exportação de dados).
+- Fase 3a (cadastro/login): API em `app/api/v1/auth.py` + `app/services/auth.py`, migração 0002
+  (`auth_sessions`, `email_tokens`), telas em `apps/web/src/app/(auth)/`, páginas do app protegidas
+  por `AuthGuard`. 44 testes da API, 19 do front, fluxo completo validado no navegador.
+- Próxima: 3b (login com Google/GitHub) e 3c (consentimentos, perfil, exportar/excluir dados).
 - Repositório oficial: https://github.com/PedroSena77/Job-Copilot-2 (envio manual pelo navegador).
 
 ## Verificado na fase 1

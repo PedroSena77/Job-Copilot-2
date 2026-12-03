@@ -1,10 +1,12 @@
 """Configuração da aplicação, lida de variáveis de ambiente (ver .env.example)."""
 
 from functools import lru_cache
-from typing import Literal
+from typing import Literal, Self
 
-from pydantic import Field, SecretStr
+from pydantic import Field, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+DEV_JWT_SECRET = "dev-only-insecure-secret-change-me"  # noqa: S105 - só vale fora de produção
 
 
 class Settings(BaseSettings):
@@ -14,17 +16,52 @@ class Settings(BaseSettings):
     app_name: str = "Job Copilot API"
     log_level: str = "INFO"
     cors_origins: list[str] = Field(default_factory=lambda: ["http://localhost:3000"])
+    # URL pública do front (links nos e-mails de confirmação e de redefinição de senha)
+    app_url: str = "http://localhost:3000"
 
     database_url: str = "postgresql+psycopg://jobcopilot:jobcopilot@localhost:5432/jobcopilot"
     redis_url: str = "redis://localhost:6379/0"
 
-    s3_endpoint_url: str | None = "http://localhost:9000"
+    s3_endpoint_url: str | None = "http://localhost:7070"
     s3_region: str = "us-east-1"
     s3_bucket: str = "job-copilot"
     s3_access_key_id: SecretStr = SecretStr("")
     s3_secret_access_key: SecretStr = SecretStr("")
 
     health_check_timeout_s: float = 2.0
+
+    # --- Autenticação ---
+    jwt_secret: SecretStr = SecretStr("")
+    access_token_minutes: int = 15
+    refresh_token_days: int = 30
+    email_token_hours: int = 24
+    password_reset_minutes: int = 60
+    # Cookies com flag Secure (HTTPS). Obrigatório em produção.
+    cookie_secure: bool = False
+    # Domínio dos cookies (ex.: ".seudominio.com" quando front e API usam subdomínios).
+    cookie_domain: str | None = None
+    login_max_attempts: int = 5
+    login_window_minutes: int = 15
+
+    # --- E-mail (local: Mailpit) ---
+    smtp_host: str = "localhost"
+    smtp_port: int = 1025
+    smtp_user: str | None = None
+    smtp_password: SecretStr | None = None
+    smtp_use_tls: bool = False
+    email_from: str = "Job Copilot <nao-responda@jobcopilot.local>"
+
+    @model_validator(mode="after")
+    def secure_defaults_in_production(self) -> Self:
+        secret = self.jwt_secret.get_secret_value()
+        if self.app_env == "production":
+            if len(secret) < 32:
+                raise ValueError("JWT_SECRET precisa ter pelo menos 32 caracteres em produção")
+            if not self.cookie_secure:
+                raise ValueError("COOKIE_SECURE precisa ser true em produção")
+        elif not secret:
+            self.jwt_secret = SecretStr(DEV_JWT_SECRET)
+        return self
 
 
 @lru_cache

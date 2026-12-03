@@ -1,6 +1,7 @@
 """Todos os modelos, importados aqui para o Alembic enxergar o metadata completo."""
 
 from app.models.analysis import Match, MatchAssessmentSource, MatchRequirementAssessment
+from app.models.auth import AuthSession, EmailToken
 from app.models.discovery import (
     AlertInbox,
     BoardJob,
@@ -34,6 +35,7 @@ __all__ = [
     "AlertInbox",
     "Application",
     "ApplicationEvent",
+    "AuthSession",
     "BoardJob",
     "CompanyBoard",
     "CompanyFollow",
@@ -41,6 +43,7 @@ __all__ = [
     "Consent",
     "CoverLetter",
     "DiscoveredJob",
+    "EmailToken",
     "Export",
     "InboundAlertMessage",
     "Job",

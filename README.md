@@ -13,7 +13,8 @@ Especificação completa em [`docs/`](docs) e regras do projeto em [`CLAUDE.md`]
 |---|---|---|
 | 1 | Fundação: monorepo, Docker Compose, Makefile, CI | ✅ |
 | 2 | Banco: modelos, migração inicial, schemas | ✅ |
-| 3 | Autenticação, consentimentos, perfil, privacidade | ⏳ |
+| 3a | Cadastro, login, confirmação de e-mail, recuperação de senha | ✅ |
+| 3b–3c | Login com Google/GitHub; consentimentos, perfil, privacidade | ⏳ |
 | 4–10 | Ver [`docs/kickoff-prompt.md`](docs/kickoff-prompt.md) | — |
 
 ## Pré-requisitos
@@ -33,9 +34,10 @@ make dev       # sobe db, redis, storage (S3 local), api, worker, beat e web
 | Web | http://localhost:3000 |
 | API | http://localhost:8000 · documentação em http://localhost:8000/docs |
 | Saúde da API | http://localhost:8000/health |
+| Caixa de e-mails de teste (Mailpit) | http://localhost:8025 |
 | Storage S3 local (VersityGW) | http://localhost:7070 (chaves do `.env`) |
 
-A página inicial mostra o "Status do ambiente": banco, fila e armazenamento devem aparecer como `ok`.
+Abra http://localhost:3000, crie uma conta e confirme o e-mail pelo link que aparece no Mailpit (http://localhost:8025). Depois de entrar, a página inicial mostra o "Status do ambiente": banco, fila e armazenamento devem aparecer como `ok`.
 
 ## Comandos
 

@@ -269,3 +269,8 @@ class AIRunStatus(StrEnum):
     INVALID_OUTPUT = "invalid_output"
     PROVIDER_ERROR = "provider_error"
     BUDGET_EXCEEDED = "budget_exceeded"
+
+
+class EmailTokenPurpose(StrEnum):
+    VERIFY_EMAIL = "verify_email"
+    RESET_PASSWORD = "reset_password"  # noqa: S105 - finalidade do token, não é senha

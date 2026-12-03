@@ -1,14 +1,24 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { LogOut } from "lucide-react";
+import { usePathname, useRouter } from "next/navigation";
 
+import { useAuth } from "@/components/auth-provider";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { Button } from "@/components/ui/button";
 import { NAV_ITEMS } from "@/lib/nav";
 import { cn } from "@/lib/utils";
 
 export function AppSidebar() {
   const pathname = usePathname();
+  const router = useRouter();
+  const { user, logout } = useAuth();
+
+  async function onLogout() {
+    await logout();
+    router.replace("/login");
+  }
 
   return (
     <aside className="flex w-full flex-col gap-1 border-b bg-sidebar p-4 md:min-h-screen md:w-60 md:shrink-0 md:border-r md:border-b-0">
@@ -35,8 +45,17 @@ export function AppSidebar() {
           );
         })}
       </nav>
-      <div className="pt-4 md:mt-auto">
+      <div className="flex flex-col gap-2 pt-4 md:mt-auto">
+        {user && (
+          <p className="truncate px-3 text-xs text-muted-foreground" title={user.email}>
+            {user.full_name ?? user.email}
+          </p>
+        )}
         <ThemeToggle />
+        <Button type="button" variant="ghost" className="w-full justify-start" onClick={onLogout}>
+          <LogOut aria-hidden="true" />
+          Sair
+        </Button>
       </div>
     </aside>
   );
