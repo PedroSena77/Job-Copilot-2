@@ -242,18 +242,16 @@ def test_ats_links_map_to_public_apis() -> None:
         "https://boards-api.greenhouse.io/v1/boards/lumen/jobs/4012345",
         "4012345",
     )
-    assert ats_api_url("https://job-boards.greenhouse.io/lumen/jobs/77")[1].endswith(
-        "/lumen/jobs/77"
-    )  # type: ignore[index]
+    new_board = ats_api_url("https://job-boards.greenhouse.io/lumen/jobs/77")
+    assert new_board is not None and new_board[1].endswith("/lumen/jobs/77")
     lever_id = "5ac21346-8e0c-4494-8e7a-3eb92ff77902"
     assert ats_api_url(f"https://jobs.lever.co/lumen/{lever_id}/apply") == (
         "lever",
         f"https://api.lever.co/v0/postings/lumen/{lever_id}",
         lever_id,
     )
-    assert ats_api_url(f"https://jobs.eu.lever.co/lumen/{lever_id}")[1].startswith(
-        "https://api.eu.lever.co"
-    )  # type: ignore[index]
+    eu = ats_api_url(f"https://jobs.eu.lever.co/lumen/{lever_id}")
+    assert eu is not None and eu[1].startswith("https://api.eu.lever.co")
     assert ats_api_url("https://lumen.com/careers/123") is None
 
 

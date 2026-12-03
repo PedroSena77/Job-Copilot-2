@@ -94,11 +94,15 @@ def client(web: Web, spy: SpyProvider) -> Iterator[TestClient]:
 
 
 def _text(client: TestClient, text: str = SAMPLE_JOB, **extra: Any) -> httpx.Response:
-    return client.post("/api/v1/jobs/text", json={"text": text, **extra}, headers=_csrf(client))
+    resp: httpx.Response = client.post(
+        "/api/v1/jobs/text", json={"text": text, **extra}, headers=_csrf(client)
+    )
+    return resp
 
 
 def _url(client: TestClient, url: str) -> httpx.Response:
-    return client.post("/api/v1/jobs/url", json={"url": url}, headers=_csrf(client))
+    resp: httpx.Response = client.post("/api/v1/jobs/url", json={"url": url}, headers=_csrf(client))
+    return resp
 
 
 def test_pasted_text_is_extracted_with_evidence_and_masked_contacts(
