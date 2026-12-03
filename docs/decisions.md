@@ -50,6 +50,11 @@ Status: aceitas em 2026-11-30. Revisar antes de mudar; registrar nova entrada ao
 | 44 | Links de Greenhouse e Lever são lidos pela API pública (sem robots.txt, que vale para páginas); demais páginas usam os dados schema.org `JobPosting` quando existem, senão o texto visível | Texto mais limpo e menos ruído de menus e rodapés |
 | 45 | Vaga repetida (mesmo link canônico ou mesmo texto) responde 409 com o id da existente, checado antes de abrir o link | Evita duplicatas e requisições desnecessárias ao site da empresa |
 | 46 | Ao reler uma vaga, requisitos criados ou editados pelo usuário e os campos principais já editados (cargo, empresa, condições) são preservados | O usuário é a fonte da verdade sobre a vaga, como no CV |
+| 47 | Análise de aderência roda na própria requisição (sem fila): a pessoa espera alguns segundos com "Analisando…" | Evita uma coluna de status e uma migração só para isso; uma chamada de IA curta cabe no tempo de uma requisição |
+| 48 | A IA recebe ids curtos (`req-1`, `cv-1`) no lugar dos UUIDs; ids desconhecidos são descartados e "atende"/"atende em parte" sem fonte válida vira "não atende"; requisito que a IA não avaliou vira "não avaliável" | Rastreabilidade: nenhuma afirmação sem item verificado do CV; ids curtos também custam menos tokens |
+| 49 | Uma análise por vaga x currículo (a nova substitui a anterior); a análise fica "desatualizada" quando a vaga, um requisito ou um item verificado do CV muda depois dela. Excluir um item do CV citado remove as análises que o citam (podem ser refeitas); CV direcionado continua bloqueando a exclusão | Rastreabilidade sem travar a edição do currículo |
+| 50 | Localização compara partes inteiras sem acento: a cidade (1ª parte) ou um estado/região informado sozinho ("SP" aceita qualquer cidade de SP) | Evita falsos positivos de substring ("PE" em "Petrópolis") |
+| 51 | Requisitos de categoria "location" não entram em nenhuma dimensão (a de localização é calculada por regra), mas contam para lacunas críticas e para o limite de eliminatório | Segue a tabela de dimensões de docs/ai-rules.md sem perder a penalidade |
 
 ## Itens em aberto (não bloqueiam a fase 1)
 - Confirmar cobertura do Brasil e cota da chave gratuita do Adzuna e do Jooble.

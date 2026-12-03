@@ -96,6 +96,11 @@ const SETUP = (url: string) =>
         })
       : null;
 
+const withoutMatch = (url: string) =>
+  url.endsWith("/match")
+    ? json(404, { detail: "Vaga ainda não analisada." })
+    : null;
+
 beforeEach(() => {
   push.mockReset();
   replace.mockReset();
@@ -212,7 +217,7 @@ describe("JobList", () => {
       name: /Desenvolvedor\(a\) Python Pleno · Lumen Analytics/,
     });
     expect(link).toHaveAttribute("href", "/oportunidades/j1");
-    expect(within(link).getByText("Pronta")).toBeInTheDocument();
+    expect(within(link).getByText("Não analisada")).toBeInTheDocument();
   });
 });
 
@@ -220,7 +225,9 @@ describe("JobReview", () => {
   it("mostra requisitos com trecho da vaga, palavras-chave e link original", async () => {
     vi.stubGlobal(
       "fetch",
-      vi.fn(() => Promise.resolve(json(200, JOB))),
+      vi.fn((url: string) =>
+        Promise.resolve(withoutMatch(url) ?? json(200, JOB)),
+      ),
     );
     render(<JobReview id="j1" />);
     expect(
@@ -252,7 +259,7 @@ describe("JobReview", () => {
           json(200, { ...JOB.requirements[1], ...body, user_edited: true }),
         );
       }
-      return Promise.resolve(json(200, JOB));
+      return Promise.resolve(withoutMatch(url) ?? json(200, JOB));
     });
     vi.stubGlobal("fetch", fetchMock);
     const user = userEvent.setup();

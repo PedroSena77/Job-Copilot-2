@@ -1177,7 +1177,7 @@
               "application/json": {
                 "schema": {
                   "items": {
-                    "$ref": "#/components/schemas/JobOut"
+                    "$ref": "#/components/schemas/JobListItemOut"
                   },
                   "type": "array",
                   "title": "Response List Jobs Api V1 Jobs Get"
@@ -1635,6 +1635,107 @@
           }
         }
       }
+    },
+    "/api/v1/jobs/{job_id}/match": {
+      "post": {
+        "tags": [
+          "matches"
+        ],
+        "summary": "Run Match",
+        "operationId": "run_match_api_v1_jobs__job_id__match_post",
+        "parameters": [
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Job Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/MatchIn"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Data"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MatchOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "matches"
+        ],
+        "summary": "Get Match",
+        "operationId": "get_match_api_v1_jobs__job_id__match_get",
+        "parameters": [
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Job Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MatchOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1901,6 +2002,30 @@
         "title": "ConsentUpdateIn",
         "description": "A versão da política é definida pelo servidor (a vigente), nunca pelo cliente."
       },
+      "CriticalGapOut": {
+        "properties": {
+          "job_requirement_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Job Requirement Id"
+          },
+          "requirement": {
+            "type": "string",
+            "title": "Requirement"
+          },
+          "is_eliminatory": {
+            "type": "boolean",
+            "title": "Is Eliminatory"
+          }
+        },
+        "type": "object",
+        "required": [
+          "job_requirement_id",
+          "requirement",
+          "is_eliminatory"
+        ],
+        "title": "CriticalGapOut"
+      },
       "DeleteAccountIn": {
         "properties": {
           "confirmation": {
@@ -1977,6 +2102,59 @@
         ],
         "title": "DescriptionCompleteness"
       },
+      "DimensionOut": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Score"
+          },
+          "weight": {
+            "type": "number",
+            "title": "Weight"
+          },
+          "base_weight": {
+            "type": "number",
+            "title": "Base Weight"
+          },
+          "justification": {
+            "type": "string",
+            "title": "Justification"
+          },
+          "evidence": {
+            "items": {
+              "$ref": "#/components/schemas/EvidenceOut"
+            },
+            "type": "array",
+            "title": "Evidence"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "label",
+          "score",
+          "weight",
+          "base_weight",
+          "justification",
+          "evidence"
+        ],
+        "title": "DimensionOut"
+      },
       "EmailIn": {
         "properties": {
           "email": {
@@ -1991,6 +2169,27 @@
           "email"
         ],
         "title": "EmailIn"
+      },
+      "EvidenceOut": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/SourceRef"
+            },
+            "type": "array",
+            "title": "Sources"
+          }
+        },
+        "type": "object",
+        "required": [
+          "text",
+          "sources"
+        ],
+        "title": "EvidenceOut"
       },
       "ExtractionStatus": {
         "type": "string",
@@ -2274,6 +2473,175 @@
           "ai_model"
         ],
         "title": "JobDetailOut"
+      },
+      "JobListItemOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "source": {
+            "$ref": "#/components/schemas/JobSource"
+          },
+          "external_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "External Id"
+          },
+          "source_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Url"
+          },
+          "company": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Company"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "seniority": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Seniority"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "location": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location"
+          },
+          "work_mode": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WorkMode"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "salary": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Salary"
+          },
+          "description_completeness": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DescriptionCompleteness"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "extraction_status": {
+            "$ref": "#/components/schemas/ExtractionStatus"
+          },
+          "user_edited": {
+            "type": "boolean",
+            "title": "User Edited"
+          },
+          "posted_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Posted At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          },
+          "match_score": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Match Score"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "created_at",
+          "source",
+          "external_id",
+          "source_url",
+          "company",
+          "title",
+          "seniority",
+          "location",
+          "work_mode",
+          "salary",
+          "description_completeness",
+          "extraction_status",
+          "user_edited",
+          "posted_at",
+          "updated_at"
+        ],
+        "title": "JobListItemOut"
       },
       "JobOut": {
         "properties": {
@@ -2776,6 +3144,170 @@
         ],
         "title": "LoginIn"
       },
+      "MatchIn": {
+        "properties": {
+          "resume_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resume Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "MatchIn"
+      },
+      "MatchOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "job_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Job Id"
+          },
+          "resume_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Resume Id"
+          },
+          "resume_title": {
+            "type": "string",
+            "title": "Resume Title"
+          },
+          "overall_score": {
+            "type": "integer",
+            "title": "Overall Score"
+          },
+          "base_score": {
+            "type": "number",
+            "title": "Base Score"
+          },
+          "penalty": {
+            "type": "integer",
+            "title": "Penalty"
+          },
+          "eliminatory_cap": {
+            "type": "boolean",
+            "title": "Eliminatory Cap"
+          },
+          "dimensions": {
+            "items": {
+              "$ref": "#/components/schemas/DimensionOut"
+            },
+            "type": "array",
+            "title": "Dimensions"
+          },
+          "requirements": {
+            "items": {
+              "$ref": "#/components/schemas/RequirementAssessmentOut"
+            },
+            "type": "array",
+            "title": "Requirements"
+          },
+          "critical_gaps": {
+            "items": {
+              "$ref": "#/components/schemas/CriticalGapOut"
+            },
+            "type": "array",
+            "title": "Critical Gaps"
+          },
+          "strengths": {
+            "items": {
+              "$ref": "#/components/schemas/StrengthOut"
+            },
+            "type": "array",
+            "title": "Strengths"
+          },
+          "improvement_opportunities": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Improvement Opportunities"
+          },
+          "questions_for_user": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Questions For User"
+          },
+          "explanation": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Explanation"
+          },
+          "limitations": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Limitations"
+          },
+          "scoring_version": {
+            "type": "string",
+            "title": "Scoring Version"
+          },
+          "prompt_version": {
+            "type": "string",
+            "title": "Prompt Version"
+          },
+          "ai_simulated": {
+            "type": "boolean",
+            "title": "Ai Simulated"
+          },
+          "stale": {
+            "type": "boolean",
+            "title": "Stale"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "created_at",
+          "job_id",
+          "resume_id",
+          "resume_title",
+          "overall_score",
+          "base_score",
+          "penalty",
+          "eliminatory_cap",
+          "dimensions",
+          "requirements",
+          "critical_gaps",
+          "strengths",
+          "improvement_opportunities",
+          "questions_for_user",
+          "explanation",
+          "limitations",
+          "scoring_version",
+          "prompt_version",
+          "ai_simulated",
+          "stale"
+        ],
+        "title": "MatchOut"
+      },
       "MessageOut": {
         "properties": {
           "message": {
@@ -3017,6 +3549,65 @@
           "password"
         ],
         "title": "RegisterIn"
+      },
+      "RequirementAssessmentOut": {
+        "properties": {
+          "job_requirement_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Job Requirement Id"
+          },
+          "requirement": {
+            "type": "string",
+            "title": "Requirement"
+          },
+          "category": {
+            "type": "string",
+            "title": "Category"
+          },
+          "priority": {
+            "type": "string",
+            "title": "Priority"
+          },
+          "is_eliminatory": {
+            "type": "boolean",
+            "title": "Is Eliminatory"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "rationale": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rationale"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/SourceRef"
+            },
+            "type": "array",
+            "title": "Sources"
+          }
+        },
+        "type": "object",
+        "required": [
+          "job_requirement_id",
+          "requirement",
+          "category",
+          "priority",
+          "is_eliminatory",
+          "status",
+          "rationale",
+          "sources"
+        ],
+        "title": "RequirementAssessmentOut"
       },
       "RequirementCategory": {
         "type": "string",
@@ -3726,6 +4317,47 @@
           "user"
         ],
         "title": "SessionOut"
+      },
+      "SourceRef": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "label"
+        ],
+        "title": "SourceRef",
+        "description": "Item do CV que sustenta uma afirmação (para link na tela)."
+      },
+      "StrengthOut": {
+        "properties": {
+          "summary": {
+            "type": "string",
+            "title": "Summary"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/SourceRef"
+            },
+            "type": "array",
+            "title": "Sources"
+          }
+        },
+        "type": "object",
+        "required": [
+          "summary",
+          "sources"
+        ],
+        "title": "StrengthOut"
       },
       "TokenIn": {
         "properties": {

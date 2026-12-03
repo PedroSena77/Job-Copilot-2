@@ -8,6 +8,7 @@ import {
   RequirementCard,
   RequirementForm,
 } from "@/components/jobs/requirement-card";
+import { MatchPanel } from "@/components/jobs/match-panel";
 import { Button } from "@/components/ui/button";
 import { Field, FormAlert, SelectField } from "@/components/ui/form";
 import { api, ApiError } from "@/lib/api";
@@ -284,6 +285,8 @@ export function JobReview({ id }: { id: string }) {
           </Button>
         </div>
       )}
+
+      <MatchPanel jobId={job.id} ready={job.extraction_status === "ready"} />
 
       {job.extraction_status === "ready" && (
         <>

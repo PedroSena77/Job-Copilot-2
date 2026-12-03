@@ -545,6 +545,24 @@ export interface paths {
         patch: operations["update_requirement_api_v1_job_requirements__req_id__patch"];
         trace?: never;
     };
+    "/api/v1/jobs/{job_id}/match": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Match */
+        get: operations["get_match_api_v1_jobs__job_id__match_get"];
+        put?: never;
+        /** Run Match */
+        post: operations["run_match_api_v1_jobs__job_id__match_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -647,6 +665,18 @@ export interface components {
             /** Items */
             items: components["schemas"]["ConsentChoice"][];
         };
+        /** CriticalGapOut */
+        CriticalGapOut: {
+            /**
+             * Job Requirement Id
+             * Format: uuid
+             */
+            job_requirement_id: string;
+            /** Requirement */
+            requirement: string;
+            /** Is Eliminatory */
+            is_eliminatory: boolean;
+        };
         /** DeleteAccountIn */
         DeleteAccountIn: {
             /**
@@ -673,6 +703,23 @@ export interface components {
          * @enum {string}
          */
         DescriptionCompleteness: "full" | "partial";
+        /** DimensionOut */
+        DimensionOut: {
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** Score */
+            score: number | null;
+            /** Weight */
+            weight: number;
+            /** Base Weight */
+            base_weight: number;
+            /** Justification */
+            justification: string;
+            /** Evidence */
+            evidence: components["schemas"]["EvidenceOut"][];
+        };
         /** EmailIn */
         EmailIn: {
             /**
@@ -680,6 +727,13 @@ export interface components {
              * Format: email
              */
             email: string;
+        };
+        /** EvidenceOut */
+        EvidenceOut: {
+            /** Text */
+            text: string;
+            /** Sources */
+            sources: components["schemas"]["SourceRef"][];
         };
         /**
          * ExtractionStatus
@@ -761,6 +815,49 @@ export interface components {
             ai_simulated: boolean;
             /** Ai Model */
             ai_model: string | null;
+        };
+        /** JobListItemOut */
+        JobListItemOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            source: components["schemas"]["JobSource"];
+            /** External Id */
+            external_id: string | null;
+            /** Source Url */
+            source_url: string | null;
+            /** Company */
+            company: string | null;
+            /** Title */
+            title: string | null;
+            seniority: components["schemas"]["Seniority"] | null;
+            /** Location */
+            location: string | null;
+            work_mode: components["schemas"]["WorkMode"] | null;
+            /** Salary */
+            salary: {
+                [key: string]: unknown;
+            } | null;
+            description_completeness: components["schemas"]["DescriptionCompleteness"] | null;
+            extraction_status: components["schemas"]["ExtractionStatus"];
+            /** User Edited */
+            user_edited: boolean;
+            /** Posted At */
+            posted_at: string | null;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Match Score */
+            match_score?: number | null;
         };
         /** JobOut */
         JobOut: {
@@ -903,6 +1000,68 @@ export interface components {
             /** Password */
             password: string;
         };
+        /** MatchIn */
+        MatchIn: {
+            /** Resume Id */
+            resume_id?: string | null;
+        };
+        /** MatchOut */
+        MatchOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Job Id
+             * Format: uuid
+             */
+            job_id: string;
+            /**
+             * Resume Id
+             * Format: uuid
+             */
+            resume_id: string;
+            /** Resume Title */
+            resume_title: string;
+            /** Overall Score */
+            overall_score: number;
+            /** Base Score */
+            base_score: number;
+            /** Penalty */
+            penalty: number;
+            /** Eliminatory Cap */
+            eliminatory_cap: boolean;
+            /** Dimensions */
+            dimensions: components["schemas"]["DimensionOut"][];
+            /** Requirements */
+            requirements: components["schemas"]["RequirementAssessmentOut"][];
+            /** Critical Gaps */
+            critical_gaps: components["schemas"]["CriticalGapOut"][];
+            /** Strengths */
+            strengths: components["schemas"]["StrengthOut"][];
+            /** Improvement Opportunities */
+            improvement_opportunities: string[];
+            /** Questions For User */
+            questions_for_user: string[];
+            /** Explanation */
+            explanation: string | null;
+            /** Limitations */
+            limitations: string[];
+            /** Scoring Version */
+            scoring_version: string;
+            /** Prompt Version */
+            prompt_version: string;
+            /** Ai Simulated */
+            ai_simulated: boolean;
+            /** Stale */
+            stale: boolean;
+        };
         /** MessageOut */
         MessageOut: {
             /** Message */
@@ -988,6 +1147,28 @@ export interface components {
             password: string;
             /** Full Name */
             full_name?: string | null;
+        };
+        /** RequirementAssessmentOut */
+        RequirementAssessmentOut: {
+            /**
+             * Job Requirement Id
+             * Format: uuid
+             */
+            job_requirement_id: string;
+            /** Requirement */
+            requirement: string;
+            /** Category */
+            category: string;
+            /** Priority */
+            priority: string;
+            /** Is Eliminatory */
+            is_eliminatory: boolean;
+            /** Status */
+            status: string;
+            /** Rationale */
+            rationale: string | null;
+            /** Sources */
+            sources: components["schemas"]["SourceRef"][];
         };
         /**
          * RequirementCategory
@@ -1215,6 +1396,26 @@ export interface components {
         /** SessionOut */
         SessionOut: {
             user: components["schemas"]["UserOut"];
+        };
+        /**
+         * SourceRef
+         * @description Item do CV que sustenta uma afirmação (para link na tela).
+         */
+        SourceRef: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Label */
+            label: string;
+        };
+        /** StrengthOut */
+        StrengthOut: {
+            /** Summary */
+            summary: string;
+            /** Sources */
+            sources: components["schemas"]["SourceRef"][];
         };
         /** TokenIn */
         TokenIn: {
@@ -2217,7 +2418,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["JobOut"][];
+                    "application/json": components["schemas"]["JobListItemOut"][];
                 };
             };
         };
@@ -2537,6 +2738,72 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["JobRequirementOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_match_api_v1_jobs__job_id__match_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                job_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MatchOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    run_match_api_v1_jobs__job_id__match_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                job_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["MatchIn"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MatchOut"];
                 };
             };
             /** @description Validation Error */

@@ -96,3 +96,7 @@ class JobDetailOut(JobOut):
     error: str | None
     ai_simulated: bool
     ai_model: str | None
+
+
+class JobListItemOut(JobOut):
+    match_score: int | None = None  # nota da análise mais recente, se houver

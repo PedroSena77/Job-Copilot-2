@@ -15,7 +15,15 @@ from app.ai.schemas.extract_resume import ExtractResumeOutput
 from app.core.config import Settings
 from app.core.logging import get_logger
 from app.core.storage import FileStore, user_prefix
-from app.models import MatchAssessmentSource, Resume, ResumeItem, TailoredChangeSource, User
+from app.models import (
+    Match,
+    MatchAssessmentSource,
+    MatchRequirementAssessment,
+    Resume,
+    ResumeItem,
+    TailoredChangeSource,
+    User,
+)
 from app.models.enums import AIPurpose, ResumeItemOrigin, ResumeItemType, ResumeStatus
 from app.services.documents import MIME, DocumentError, detect_kind, extract_text
 
@@ -289,19 +297,43 @@ def items_of(db: Session, resume: Resume) -> list[ResumeItem]:
 
 
 def _in_use(db: Session, item_ids: list[uuid.UUID]) -> bool:
+    """Item que sustenta um CV direcionado não pode sumir (rastreabilidade das frases)."""
     if not item_ids:
         return False
-    for table in (TailoredChangeSource, MatchAssessmentSource):
-        if db.scalar(select(exists().where(table.resume_item_id.in_(item_ids)))):
-            return True
-    return False
+    return bool(
+        db.scalar(select(exists().where(TailoredChangeSource.resume_item_id.in_(item_ids))))
+    )
 
 
-def delete_item(db: Session, item: ResumeItem) -> None:
+def _drop_matches_citing(db: Session, item_ids: list[uuid.UUID]) -> int:
+    """Análises que citam o item saem junto com ele (podem ser refeitas). Devolve quantas."""
+    if not item_ids:
+        return 0
+    match_ids = list(
+        db.scalars(
+            select(MatchRequirementAssessment.match_id)
+            .join(
+                MatchAssessmentSource,
+                MatchAssessmentSource.assessment_id == MatchRequirementAssessment.id,
+            )
+            .where(MatchAssessmentSource.resume_item_id.in_(item_ids))
+            .distinct()
+        )
+    )
+    if match_ids:
+        db.execute(delete(Match).where(Match.id.in_(match_ids)))
+        db.flush()
+    return len(match_ids)
+
+
+def delete_item(db: Session, item: ResumeItem) -> int:
+    """Exclui o item; devolve quantas análises de aderência foram removidas junto."""
     if _in_use(db, [item.id]):
         raise InUseError
+    dropped = _drop_matches_citing(db, [item.id])
     db.delete(item)
     db.flush()
+    return dropped
 
 
 def confirm_all(db: Session, resume: Resume) -> None:
@@ -323,6 +355,7 @@ def delete_resume(db: Session, user: User, resume: Resume, store: FileStore) -> 
     ids = [i.id for i in items_of(db, resume)]
     if _in_use(db, ids):
         raise InUseError
+    _drop_matches_citing(db, ids)
     if resume.file_key:
         store.delete(resume.file_key)
     was_base = resume.is_base

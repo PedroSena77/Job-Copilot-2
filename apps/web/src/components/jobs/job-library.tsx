@@ -8,10 +8,17 @@ import { AIModeNotice } from "@/components/ai-mode-notice";
 import { Button } from "@/components/ui/button";
 import { Field, FormAlert } from "@/components/ui/form";
 import { api, ApiError } from "@/lib/api";
-import type { Job } from "@/lib/auth-types";
+import type { Job, JobListItem } from "@/lib/auth-types";
 import { duplicateJobId, jobFacts, jobTitle, SOURCE_LABELS } from "@/lib/jobs";
+import { scoreBand } from "@/lib/matches";
 import { useAISetup } from "@/lib/use-ai-setup";
 import { cn } from "@/lib/utils";
+
+const BAND_STYLE = {
+  high: "bg-success text-success-foreground",
+  medium: "bg-warning text-warning-foreground",
+  low: "bg-destructive text-destructive-foreground",
+} as const;
 
 const DATE = new Intl.DateTimeFormat("pt-BR", { dateStyle: "short" });
 
@@ -220,12 +227,12 @@ export function JobImport() {
 }
 
 export function JobList() {
-  const [jobs, setJobs] = useState<Job[] | null>(null);
+  const [jobs, setJobs] = useState<JobListItem[] | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
-    api<Job[]>("/api/v1/jobs")
+    api<JobListItem[]>("/api/v1/jobs")
       .then((list) => active && setJobs(list))
       .catch(() => active && setError("Não foi possível carregar suas vagas."));
     return () => {
@@ -266,9 +273,23 @@ export function JobList() {
                       .join(" · ")}
                   </span>
                 </span>
-                <span className="text-sm text-muted-foreground">
-                  {STATUS_LABELS[job.extraction_status]}
-                </span>
+                {job.match_score != null ? (
+                  <span
+                    className={cn(
+                      "rounded-md px-2 py-0.5 text-sm font-semibold",
+                      BAND_STYLE[scoreBand(job.match_score)],
+                    )}
+                    aria-label={`Aderência ${job.match_score} de 100`}
+                  >
+                    {job.match_score}
+                  </span>
+                ) : (
+                  <span className="text-sm text-muted-foreground">
+                    {job.extraction_status === "ready"
+                      ? "Não analisada"
+                      : STATUS_LABELS[job.extraction_status]}
+                  </span>
+                )}
               </Link>
             </li>
           ))}

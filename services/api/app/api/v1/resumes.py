@@ -39,8 +39,8 @@ NEEDS_AI = [Depends(require_csrf), Depends(require_consent(ConsentPurpose.AI_PRO
 NOT_FOUND = HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Não encontrado.")
 IN_USE = HTTPException(
     status_code=status.HTTP_409_CONFLICT,
-    detail="Este item é a fonte de um texto gerado (análise ou CV direcionado). "
-    "Exclua esse material antes, para não perder a rastreabilidade.",
+    detail="Este item é a fonte de um CV direcionado. "
+    "Exclua esse CV antes, para não perder a rastreabilidade.",
 )
 
 
@@ -250,7 +250,12 @@ def update_item(
 )
 def delete_item(item_id: uuid.UUID, user: CurrentUser, db: DbSession) -> MessageOut:
     try:
-        svc.delete_item(db, _item(db, user, item_id))
+        dropped = svc.delete_item(db, _item(db, user, item_id))
     except svc.InUseError:
         raise IN_USE from None
+    if dropped:
+        return MessageOut(
+            message="Item excluído. As análises de aderência que usavam este item foram "
+            "removidas; refaça a análise das vagas."
+        )
     return MessageOut(message="Item excluído.")

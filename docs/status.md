@@ -30,7 +30,14 @@ Atualizado em 2026-12-03. Leia junto com `CLAUDE.md` e `docs/decisions.md`.
   `/api/v1/job-requirements/*`. Front: `/oportunidades` (colar texto, colar link, enviar arquivo) e
   `/oportunidades/[id]` (requisitos com trecho da vaga, palavras-chave de ATS, edição).
   143 testes da API, 40 do front, fluxo validado no navegador (11 passos).
-- Próxima: fase 6 (análise de aderência: classificação, `scoring.py`, tela de análise).
+- Fase 6 (aderência): fórmula v1 em `app/services/matching/scoring.py` (funções puras, 27 testes
+  com casos calculados à mão), orquestração e validação de fontes em
+  `app/services/matching/service.py`, IA simulada em `app/ai/fake_match.py`, rotas
+  `POST/GET /api/v1/jobs/{id}/match`, nota na lista de vagas. Front: painel de aderência na tela da
+  vaga (nota, conta, dimensões, lacunas críticas, requisito por requisito com link para o item do
+  CV, perguntas, limitações, aviso de estimativa). 177 testes da API, 45 do front, fluxo validado
+  no navegador (10 passos).
+- Próxima: fase 7 (CV direcionado, carta de apresentação, checagem de ATS).
 - Repositório oficial: https://github.com/PedroSena77/Job-Copilot-2 (envio manual pelo navegador).
 
 ## Verificado na fase 1

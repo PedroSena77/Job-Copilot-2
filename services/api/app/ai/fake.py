@@ -140,7 +140,11 @@ class FakeProvider:
         start = time.perf_counter()
         vacancy = re.search(r"<vacancy>\s*(.*?)\s*</vacancy>", prompt, re.DOTALL)
         resume = re.search(r"<resume>\s*(.*?)\s*</resume>", prompt, re.DOTALL)
-        if vacancy:
+        if "<job_requirements>" in prompt:
+            from app.ai.fake_match import assess
+
+            payload = assess(prompt)
+        elif vacancy:
             from app.ai.fake_job import extract_job
 
             payload = extract_job(vacancy.group(1))

@@ -4,6 +4,7 @@ import uuid
 from typing import Annotated
 
 from fastapi import APIRouter, BackgroundTasks, Depends, File, HTTPException, UploadFile, status
+from sqlalchemy import func
 
 from app.api.deps import AppSettings, CurrentUser, DbSession, require_consent, require_csrf
 from app.core.storage import FileStore, get_file_store
@@ -13,6 +14,7 @@ from app.schemas.auth import MessageOut
 from app.schemas.jobs import (
     ATSKeywordOut,
     JobDetailOut,
+    JobListItemOut,
     JobOut,
     JobRequirementIn,
     JobRequirementOut,
@@ -23,6 +25,7 @@ from app.schemas.jobs import (
 )
 from app.services import jobs as svc
 from app.services.fetch import Fetcher, FetchError, canonical_url, get_fetcher
+from app.services.matching.service import latest_scores
 from app.workers.dispatch import Dispatch, get_job_dispatcher
 
 router = APIRouter(tags=["jobs"])
@@ -46,6 +49,13 @@ def _requirement(db: DbSession, user: CurrentUser, req_id: uuid.UUID) -> JobRequ
     if req is None:
         raise NOT_FOUND
     return req
+
+
+def _touch(db: DbSession, job_id: uuid.UUID) -> None:
+    """Requisito mudou: a vaga conta como alterada (a análise anterior fica desatualizada)."""
+    job = db.get(Job, job_id)
+    if job is not None:
+        job.updated_at = func.now()
 
 
 def _detail(db: DbSession, job: Job) -> JobDetailOut:
@@ -79,9 +89,13 @@ def _duplicate(exc: svc.DuplicateJobError) -> HTTPException:
     )
 
 
-@router.get("/jobs", response_model=list[JobOut])
-def list_jobs(user: CurrentUser, db: DbSession) -> list[JobOut]:
-    return [JobOut.model_validate(j) for j in svc.list_jobs(db, user)]
+@router.get("/jobs", response_model=list[JobListItemOut])
+def list_jobs(user: CurrentUser, db: DbSession) -> list[JobListItemOut]:
+    scores = latest_scores(db, user)
+    return [
+        JobListItemOut(**JobOut.model_validate(j).model_dump(), match_score=scores.get(j.id))
+        for j in svc.list_jobs(db, user)
+    ]
 
 
 @router.post(
@@ -211,6 +225,7 @@ def add_requirement(
     job = _job(db, user, job_id)
     req = JobRequirement(job_id=job.id, user_edited=True, **data.model_dump(mode="json"))
     db.add(req)
+    _touch(db, job.id)
     db.flush()
     return JobRequirementOut.model_validate(req)
 
@@ -228,6 +243,7 @@ def update_requirement(
         if value is not None or field == "evidence":
             setattr(req, field, value)
     req.user_edited = True
+    _touch(db, req.job_id)
     db.flush()
     return JobRequirementOut.model_validate(req)
 
@@ -236,6 +252,8 @@ def update_requirement(
     "/job-requirements/{req_id}", response_model=MessageOut, dependencies=[Depends(require_csrf)]
 )
 def delete_requirement(req_id: uuid.UUID, user: CurrentUser, db: DbSession) -> MessageOut:
-    db.delete(_requirement(db, user, req_id))
+    req = _requirement(db, user, req_id)
+    _touch(db, req.job_id)
+    db.delete(req)
     db.flush()
     return MessageOut(message="Requisito excluído.")

@@ -296,12 +296,13 @@ export function ItemCard({
   return (
     <article
       className={cn(
-        "flex flex-col gap-3 rounded-lg border p-4",
+        "flex scroll-mt-6 flex-col gap-3 rounded-lg border p-4 target:ring-2 target:ring-primary",
         item.user_verified
           ? "border-border"
           : "border-warning-foreground/40 bg-warning/30",
       )}
       aria-label={itemTitle(item)}
+      id={`item-${item.id}`}
     >
       {editing ? (
         <ItemForm
