@@ -232,6 +232,14 @@ export function JobReview({ id }: { id: string }) {
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
+          {job.extraction_status === "ready" && (
+            <Link
+              href={`/oportunidades/${job.id}/cv`}
+              className="inline-flex min-h-10 items-center rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground no-underline hover:opacity-90"
+            >
+              CV direcionado
+            </Link>
+          )}
           {job.source_url && (
             <a
               href={job.source_url}

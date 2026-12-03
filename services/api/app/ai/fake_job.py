@@ -8,6 +8,8 @@ import re
 import unicodedata
 from typing import Any
 
+from app.services.tailoring.dictionary import KNOWN_TERMS
+
 _UF = "AC|AL|AP|AM|BA|CE|DF|ES|GO|MA|MT|MS|MG|PA|PB|PR|PE|PI|RJ|RN|RS|RO|RR|SC|SP|SE|TO"
 _CITY_UF = re.compile(
     rf"\b([A-ZÀ-Ý][\wÀ-ÿ'.]+(?:\s+(?:d[aeo]s?\s+)?[A-ZÀ-Ý][\wÀ-ÿ'.]+)*)\s*[-,/]\s*({_UF})\b"
@@ -53,83 +55,6 @@ WORK_MODE = [
     ("onsite", r"\bpresencial\b|\bon[- ]?site\b"),
 ]
 
-# Termos que um ATS costuma procurar; a grafia final é sempre a da vaga.
-KNOWN_TERMS: dict[str, str] = {
-    "Python": "technology",
-    "Java": "technology",
-    "JavaScript": "technology",
-    "TypeScript": "technology",
-    "Golang": "technology",
-    "C#": "technology",
-    ".NET": "technology",
-    "PHP": "technology",
-    "Ruby": "technology",
-    "Kotlin": "technology",
-    "Swift": "technology",
-    "Rust": "technology",
-    "Scala": "technology",
-    "SQL": "technology",
-    "NoSQL": "technology",
-    "React": "tool",
-    "Angular": "tool",
-    "Vue": "tool",
-    "Next.js": "tool",
-    "Node.js": "tool",
-    "Django": "tool",
-    "Flask": "tool",
-    "FastAPI": "tool",
-    "Spring": "tool",
-    "PostgreSQL": "tool",
-    "MySQL": "tool",
-    "MongoDB": "tool",
-    "Redis": "tool",
-    "Kafka": "tool",
-    "RabbitMQ": "tool",
-    "Elasticsearch": "tool",
-    "Docker": "tool",
-    "Kubernetes": "tool",
-    "Terraform": "tool",
-    "AWS": "tool",
-    "Azure": "tool",
-    "GCP": "tool",
-    "Google Cloud": "tool",
-    "Linux": "tool",
-    "Git": "tool",
-    "GitHub": "tool",
-    "GitLab": "tool",
-    "CI/CD": "methodology",
-    "Jenkins": "tool",
-    "Airflow": "tool",
-    "Spark": "tool",
-    "Databricks": "tool",
-    "Power BI": "tool",
-    "Tableau": "tool",
-    "Excel": "tool",
-    "SAP": "tool",
-    "Salesforce": "tool",
-    "Figma": "tool",
-    "Jira": "tool",
-    "Scrum": "methodology",
-    "Kanban": "methodology",
-    "Agile": "methodology",
-    "ágil": "methodology",
-    "TDD": "methodology",
-    "DevOps": "methodology",
-    "Microsserviços": "methodology",
-    "Microservices": "methodology",
-    "REST": "technology",
-    "GraphQL": "technology",
-    "Machine Learning": "domain",
-    "LLM": "domain",
-    "ETL": "methodology",
-    "LGPD": "domain",
-    "PMP": "certification",
-    "ITIL": "certification",
-    "CPA-20": "certification",
-    "Inglês": "language",
-    "Espanhol": "language",
-    "English": "language",
-}
 _EDU = re.compile(r"\b(gradua|formação|superior|bacharel|tecnólogo|ensino|degree|faculdade)", re.I)
 _LANG = re.compile(r"\b(inglês|espanhol|english|spanish|francês|alemão)\b", re.I)
 _CERT = re.compile(r"\bcertifica", re.I)

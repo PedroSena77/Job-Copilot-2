@@ -563,6 +563,92 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/jobs/{job_id}/tailored-resume": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Tailored */
+        get: operations["get_tailored_api_v1_jobs__job_id__tailored_resume_get"];
+        put?: never;
+        /** Generate */
+        post: operations["generate_api_v1_jobs__job_id__tailored_resume_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tailored-changes/{change_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Review */
+        patch: operations["review_api_v1_tailored_changes__change_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/tailored-resumes/{tr_id}/approve-clean": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approve Clean */
+        post: operations["approve_clean_api_v1_tailored_resumes__tr_id__approve_clean_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tailored-resumes/{tr_id}/questions/{question_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Answer */
+        post: operations["answer_api_v1_tailored_resumes__tr_id__questions__question_id__post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tailored-resumes/{tr_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Tailored */
+        delete: operations["delete_tailored_api_v1_tailored_resumes__tr_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -600,6 +686,35 @@ export interface components {
              */
             evidence: string;
         };
+        /** AnswerIn */
+        AnswerIn: {
+            /** Answer */
+            answer?: string | null;
+            /** Kind */
+            kind?: ("skill" | "project" | "certification" | "language") | null;
+            /**
+             * Dismiss
+             * @default false
+             */
+            dismiss: boolean;
+        };
+        /**
+         * BlockOut
+         * @description Uma experiência ou projeto: cargo, empresa e período vêm do item, nunca da IA.
+         */
+        BlockOut: {
+            /**
+             * Resume Item Id
+             * Format: uuid
+             */
+            resume_item_id: string;
+            /** Title */
+            title: string;
+            /** Subtitle */
+            subtitle: string;
+            /** Changes */
+            changes: components["schemas"]["ChangeOut"][];
+        };
         /** Body_import_file_api_v1_jobs_file_post */
         Body_import_file_api_v1_jobs_file_post: {
             /**
@@ -624,6 +739,32 @@ export interface components {
             id: string;
             /** Text */
             text: string;
+        };
+        /** ChangeOut */
+        ChangeOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Section */
+            section: string;
+            /** Change Type */
+            change_type: string;
+            /** Original Text */
+            original_text: string | null;
+            /** Generated Text */
+            generated_text: string | null;
+            /** Final Text */
+            final_text: string | null;
+            /** Confidence */
+            confidence: string | null;
+            /** Flags */
+            flags: components["schemas"]["FlagOut"][];
+            /** Review Status */
+            review_status: string;
+            /** Sources */
+            sources: components["schemas"]["SourceRef"][];
         };
         /** ConsentChoice */
         ConsentChoice: {
@@ -740,6 +881,13 @@ export interface components {
          * @enum {string}
          */
         ExtractionStatus: "pending" | "ready" | "failed";
+        /** FlagOut */
+        FlagOut: {
+            /** Code */
+            code: string;
+            /** Label */
+            label: string;
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -983,6 +1131,13 @@ export interface components {
             /** Url */
             url: string;
         };
+        /** KeywordUsedOut */
+        KeywordUsedOut: {
+            /** Term */
+            term: string;
+            /** Sources */
+            sources: components["schemas"]["SourceRef"][];
+        };
         /** LanguageSkill */
         LanguageSkill: {
             /** Language */
@@ -1136,6 +1291,22 @@ export interface components {
                 [key: string]: unknown;
             };
         };
+        /** QuestionOut */
+        QuestionOut: {
+            /** Id */
+            id: string;
+            /** Question */
+            question: string;
+            /** Related Requirement */
+            related_requirement: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "open" | "answered" | "dismissed";
+            /** Item Id */
+            item_id: string | null;
+        };
         /** RegisterIn */
         RegisterIn: {
             /**
@@ -1147,6 +1318,15 @@ export interface components {
             password: string;
             /** Full Name */
             full_name?: string | null;
+        };
+        /** RejectedOut */
+        RejectedOut: {
+            /** Section */
+            section: string;
+            /** Text */
+            text: string;
+            /** Reason */
+            reason: string;
         };
         /** RequirementAssessmentOut */
         RequirementAssessmentOut: {
@@ -1388,6 +1568,31 @@ export interface components {
             /** Is Base */
             is_base?: true | null;
         };
+        /** ReviewCounts */
+        ReviewCounts: {
+            /** Pending */
+            pending: number;
+            /** Approved */
+            approved: number;
+            /** Edited */
+            edited: number;
+            /** Rejected */
+            rejected: number;
+            /** Flagged Pending */
+            flagged_pending: number;
+            /** Open Questions */
+            open_questions: number;
+        };
+        /** ReviewIn */
+        ReviewIn: {
+            /**
+             * Action
+             * @enum {string}
+             */
+            action: "approve" | "reject" | "edit";
+            /** Final Text */
+            final_text?: string | null;
+        };
         /**
          * Seniority
          * @enum {string}
@@ -1416,6 +1621,64 @@ export interface components {
             summary: string;
             /** Sources */
             sources: components["schemas"]["SourceRef"][];
+        };
+        /** TailorIn */
+        TailorIn: {
+            /** Resume Id */
+            resume_id?: string | null;
+        };
+        /** TailoredResumeOut */
+        TailoredResumeOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Job Id
+             * Format: uuid
+             */
+            job_id: string;
+            /**
+             * Resume Id
+             * Format: uuid
+             */
+            resume_id: string;
+            /** Resume Title */
+            resume_title: string;
+            /** Status */
+            status: string;
+            headline: components["schemas"]["ChangeOut"] | null;
+            /** Summary */
+            summary: components["schemas"]["ChangeOut"][];
+            /** Experiences */
+            experiences: components["schemas"]["BlockOut"][];
+            /** Skills */
+            skills: components["schemas"]["ChangeOut"][];
+            /** Projects */
+            projects: components["schemas"]["BlockOut"][];
+            /** Omitted */
+            omitted: components["schemas"]["SourceRef"][];
+            /** Questions */
+            questions: components["schemas"]["QuestionOut"][];
+            /** Keywords Used */
+            keywords_used: components["schemas"]["KeywordUsedOut"][];
+            /** Changes Summary */
+            changes_summary: string[];
+            /** Rejected */
+            rejected: components["schemas"]["RejectedOut"][];
+            counts: components["schemas"]["ReviewCounts"];
+            /** Ai Simulated */
+            ai_simulated: boolean;
+            /** Prompt Version */
+            prompt_version: string;
+            /** Stale */
+            stale: boolean;
         };
         /** TokenIn */
         TokenIn: {
@@ -2804,6 +3067,205 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MatchOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_tailored_api_v1_jobs__job_id__tailored_resume_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                job_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TailoredResumeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    generate_api_v1_jobs__job_id__tailored_resume_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                job_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["TailorIn"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TailoredResumeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    review_api_v1_tailored_changes__change_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                change_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReviewIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TailoredResumeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    approve_clean_api_v1_tailored_resumes__tr_id__approve_clean_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tr_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TailoredResumeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    answer_api_v1_tailored_resumes__tr_id__questions__question_id__post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tr_id: string;
+                question_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AnswerIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TailoredResumeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_tailored_api_v1_tailored_resumes__tr_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tr_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageOut"];
                 };
             };
             /** @description Validation Error */

@@ -37,7 +37,13 @@ Atualizado em 2026-12-03. Leia junto com `CLAUDE.md` e `docs/decisions.md`.
   vaga (nota, conta, dimensões, lacunas críticas, requisito por requisito com link para o item do
   CV, perguntas, limitações, aviso de estimativa). 177 testes da API, 45 do front, fluxo validado
   no navegador (10 passos).
-- Próxima: fase 7 (CV direcionado, carta de apresentação, checagem de ATS).
+- Fase 7a (CV direcionado): verificador em `app/services/tailoring/validator.py` (11 testes de
+  regra), geração e revisão em `app/services/tailoring/service.py`, IA simulada em
+  `app/ai/fake_tailor.py`, rotas `/api/v1/jobs/{id}/tailored-resume`, `/api/v1/tailored-changes/*`,
+  `/api/v1/tailored-resumes/*`. Front: `/oportunidades/[id]/cv` (frases com fonte, alertas,
+  aprovar/editar/rejeitar, perguntas que viram itens do CV, frases barradas). 194 testes da API,
+  49 do front, fluxo validado no navegador (9 passos).
+- Próxima: fase 7b (checagem de ATS e exportação em Word e PDF; dados de contato só no arquivo).
 - Repositório oficial: https://github.com/PedroSena77/Job-Copilot-2 (envio manual pelo navegador).
 
 ## Verificado na fase 1

@@ -25,3 +25,7 @@ export type MatchResult = components["schemas"]["MatchOut"];
 export type MatchDimension = components["schemas"]["DimensionOut"];
 export type MatchRequirement = components["schemas"]["RequirementAssessmentOut"];
 export type SourceRef = components["schemas"]["SourceRef"];
+export type TailoredResume = components["schemas"]["TailoredResumeOut"];
+export type TailoredChange = components["schemas"]["ChangeOut"];
+export type TailoredBlock = components["schemas"]["BlockOut"];
+export type TailoredQuestion = components["schemas"]["QuestionOut"];
